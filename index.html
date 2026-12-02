@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f4e9e">
+<meta name="description" content="Recetario de comida casera de todos los días">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Comida Casera">
+<title>Comida Casera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cocina de casa, cálida, de todos los días, sin pretensiones.
+   IDEA: la cocina de la familia: azulejos azules, la olla en el fuego y la heladera llena.
+   PICTURE: una olla humeando sobre la hornalla, con verduras alrededor, sobre azulejos.
+   COLOUR and TYPE: azul azulejo dominante, tomate de acento, amarillo de apoyo; Nunito redonda y amable.
+   LAYOUT: banda de cabecera, pestañas, fichas en grilla; heladera como botonera; receta a pantalla completa. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f9fc,#11151d);--ink:light-dark(#1b2232,#eef1f7);--paper:light-dark(#fff,#1b2130);
+--azul:light-dark(#1f4e9e,#7ea6ee);--azulBg:#1f4e9e;--tomate:light-dark(#d63d22,#ff7a5c);--tomBg:#d63d22;--ama:#f2b632;--verde:light-dark(#2f7a2a,#8cc56a);
+--line:light-dark(#dfe4ee,#2e3648);--muted:light-dark(#5c6579,#a9b2c5);--soft:light-dark(#eef2fa,#232a3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.08;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
+a{color:var(--azul);font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--azulBg);color:#fff;background-image:linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.06) 75%),linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.06) 75%);background-size:56px 56px;background-position:0 0,28px 28px}
+.hd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:20px;min-height:230px}
+.hd h1{font-size:clamp(36px,6.4vw,62px);letter-spacing:-.5px}
+.hd p{margin:10px 0 0;max-width:44ch;color:#dfe8fb;font-size:17px}
+.hd svg{width:100%;max-height:250px;display:block}
+.st1{animation:st 2.6s ease-in-out infinite}.st2{animation:st 2.6s ease-in-out -1.3s infinite}
+@keyframes st{0%{opacity:0;transform:translateY(8px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-16px)}}
+@media(prefers-reduced-motion:reduce){.st1,.st2{animation:none;opacity:.6}}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:14px 14px;min-height:48px;font-weight:800;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--azul);border-color:var(--azul)}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--tomBg);color:#fff;font-size:13px;margin-left:4px}
+main.wrap{padding-top:22px;padding-bottom:80px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:var(--azulBg);color:#fff;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.t{background:var(--tomBg)}
+.btn.s{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.v{background:var(--verde);color:light-dark(#fff,#11151d)}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=search],input[type=number],input[type=url],select,textarea{font-size:16px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{font-weight:800;font-size:14px;display:block;margin-bottom:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chips.wrapc{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:600}
+.chip.on{background:var(--azulBg);color:#fff;border-color:var(--azulBg)}
+.chip.h.on{background:var(--verde);border-color:var(--verde);color:light-dark(#fff,#11151d)}
+.filt{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(2,minmax(0,1fr)) minmax(0,1.3fr);gap:10px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;min-height:160px;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card>a{color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:8px;flex:1;font-weight:400}
+.card h3{font-size:19px;padding-right:36px}
+.k{font-size:13px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap;font-weight:600}
+.tag.m{background:var(--azulBg);color:#fff;border-color:transparent}
+.tag.su{background:#f9d77e;color:#4a3500;border-color:transparent}
+.tag.wi{background:#c9dcff;color:#12306a;border-color:transparent}
+.tag.g{color:var(--verde);border-color:currentColor;background:none}
+.tag.ok{background:var(--verde);color:light-dark(#fff,#11151d);border-color:transparent}
+.tag.no{color:var(--tomate);border-color:currentColor;background:none}
+.tag.me{background:var(--tomBg);color:#fff;border-color:transparent}
+.star{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;padding:8px}
+.star svg{width:24px;height:24px}
+.muted{color:var(--muted)}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:26px;margin-top:16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box+.box{margin-top:14px}
+.det h1{font-size:clamp(30px,5vw,44px)}
+.box h2{font-size:22px;margin-bottom:10px}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ing li b{white-space:nowrap;text-align:right}
+.ing li.falta span{color:var(--tomate);font-weight:700}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:4px 0 16px 48px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--azulBg);color:#fff;display:grid;place-items:center;font-weight:900}
+.tm{border:1px solid var(--verde);color:var(--verde);background:none;border-radius:8px;padding:6px 10px;min-height:36px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.tm.run{background:var(--verde);color:light-dark(#fff,#11151d)}
+.com{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stp{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.stp span{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.stp div{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.stp button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:20px;font-weight:800}
+.stp b{font-size:24px;min-width:28px;font-variant-numeric:tabular-nums}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.shop h3{font-size:16px;margin:16px 0 6px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.shop label{display:flex;gap:10px;align-items:center;font-weight:400;font-size:16px;padding:7px 0;border-bottom:1px dashed var(--line);margin:0}
+.shop input{width:22px;height:22px;flex:none;accent-color:var(--verde)}
+.shop label.ok span{text-decoration:line-through;color:var(--muted)}
+.shop label span{flex:1}.shop label b{white-space:nowrap}
+.shop em{font-style:normal;font-size:13px;color:var(--verde);font-weight:700;margin-left:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,14,24,.6);display:none;align-items:center;justify-content:center;padding:14px}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:18px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.dlg h2{font-size:26px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:14px}
+.seg button{border:0;border-radius:10px;padding:10px;min-height:44px;background:none;font-weight:800;color:var(--muted)}
+.seg button.on{background:var(--paper);color:var(--azul);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sug{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper);margin-bottom:10px}
+.sug h3{font-size:18px}
+.sug p{margin:4px 0 10px;font-size:15px}
+.hel h3{font-size:16px;margin:18px 0 6px}
+#cook{position:fixed;inset:0;z-index:60;background:var(--azulBg);color:#fff;display:none;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) 20px}
+#cook.on{display:flex}
+#cook .tx{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;max-width:900px;margin:0 auto;width:100%}
+#cook .tx p{font-size:clamp(24px,4.4vw,40px);line-height:1.3;margin:0;font-weight:600}
+#cook .n{color:var(--ama);font-weight:900}
+#cook .big{font-weight:900;font-size:clamp(48px,12vw,110px);font-variant-numeric:tabular-nums}
+#cook .nav{display:flex;gap:10px;justify-content:space-between;max-width:900px;margin:0 auto;width:100%}
+#cook .btn{font-size:18px;padding:14px 22px}
+#cook .btn.s{background:#fff;color:#1b2232}
+.ru{font-weight:900;font-size:clamp(24px,5vw,36px);text-align:center;padding:24px 10px;min-height:120px;display:grid;place-items:center;color:var(--azul)}
+.guide{max-width:900px}
+.guide h2{font-size:26px;margin:28px 0 10px}
+.guide table{border-collapse:collapse;width:100%}
+.guide td,.guide th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.guide th{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2232;color:#fff;padding:12px 18px;border-radius:12px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){.filt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filt .w{grid-column:1/-1}}
+@media(max-width:760px){.det,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hd{grid-template-columns:minmax(0,1fr);padding-top:16px;padding-bottom:18px;gap:2px}.hd svg{max-height:150px;order:-1}.hd p{font-size:15px}table{font-size:14px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:block;border:0;padding:3px 0}.stack td:first-child{font-weight:800}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+ <div><h1>Comida Casera</h1><p>Lo de todos los días: abrí la heladera, elegí qué cocinar y armá la lista de compras.</p></div>
+ <svg viewBox="0 0 400 240" aria-hidden="true">
+  <defs><linearGradient id="ol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f05a3c"/><stop offset="1" stop-color="#a82a14"/></linearGradient>
+  <linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4256"/><stop offset="1" stop-color="#1b2232"/></linearGradient></defs>
+  <rect x="40" y="186" width="320" height="34" rx="8" fill="url(#tp)"/>
+  <rect x="40" y="186" width="320" height="5" rx="2" fill="#5b6683"/>
+  <g fill="#4a90ff" opacity=".9"><path d="M150 186q6-14 12 0zM166 186q6-18 12 0zM182 186q6-14 12 0zM198 186q6-18 12 0zM214 186q6-14 12 0zM230 186q6-18 12 0zM246 186q6-14 12 0z"/></g>
+  <rect x="130" y="176" width="140" height="8" rx="3" fill="#2a3144"/>
+  <path d="M128 92h144v62q0 22-22 22H150q-22 0-22-22z" fill="url(#ol)"/>
+  <rect x="122" y="84" width="156" height="14" rx="7" fill="#f26a4d"/>
+  <rect x="128" y="104" width="144" height="5" fill="#fff" opacity=".22"/>
+  <path d="M108 112h20M272 112h20" stroke="#a82a14" stroke-width="9" stroke-linecap="round"/>
+  <rect x="180" y="70" width="40" height="12" rx="6" fill="#1b2232"/>
+  <g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"><path class="st1" d="M168 62c-12-14 10-20-2-36"/><path class="st2" d="M200 58c-12-14 10-20-2-36"/><path class="st1" d="M232 62c-12-14 10-20-2-36"/></g>
+  <circle cx="318" cy="166" r="20" fill="#e8402a"/><circle cx="312" cy="160" r="6" fill="#fff" opacity=".3"/><path d="M318 146l-6-8m6 8 7-7m-7 7v-10" stroke="#2f7a2a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M58 182l34-30 8 8-34 30z" fill="#f39a2b"/><path d="M92 152l10-12m-4 16 14-6m-12-2 8-14" stroke="#2f7a2a" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="350" cy="176" rx="14" ry="12" fill="#8a1c4a"/><path d="M350 164v-12" stroke="#2f7a2a" stroke-width="4" stroke-linecap="round"/>
+ </svg>
+</div></header>
+<nav><div class="wrap tabs" id="tabs"></div></nav>
+<main class="wrap" id="app"></main>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div id="cook"></div>
+<div class="toast" id="toast"></div>
+<script type="text/plain" id="datos">
+## milanesas-fritas | Milanesas de carne fritas | hornalla | vacuna | - | 1 | 40 | todo | Las de toda la vida, crocantes y doradas.
++ Carne para milanesa (nalga) | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
++ Aceite | 60 | ml | A
++ Sal | 0 | | A
+- Batí los huevos con ajo y perejil picados y sal. | 3
+- Pasá cada bife por huevo y después por pan rallado, apretando bien. | 10
+- Freí en aceite caliente 2 o 3 minutos por lado. | 15
+- Escurrí sobre papel. | 0
+! Sin TACC: pan rallado sin TACC.
+
+## milanesas-horno | Milanesas al horno | horno | vacuna | - | 1 | 40 | todo | Más livianas y sin olor a fritura.
++ Carne para milanesa (nalga) | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
++ Aceite | 15 | ml | A
+- Empaná como siempre: huevo con ajo y perejil, y pan rallado. | 12
+- Fuente aceitada, un hilo de aceite arriba de cada milanesa. | 3
+- Horno fuerte (220 °C) 10 minutos, dalas vuelta y 8 más. | 18
+! Sin TACC: pan rallado sin TACC.
+
+## milanesa-napolitana | Milanesa napolitana | horno | vacuna | - | 1 | 45 | todo | Con salsa, jamón y queso gratinado.
++ Carne para milanesa (nalga) | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Tomate triturado | 50 | g | A
++ Jamón cocido | 30 | g | F
++ Mozzarella | 70 | g | F
++ Tomate | .3 | u | V
++ Orégano | 0 | | A
+- Prepará y cociná las milanesas (fritas o al horno). | 25
+- Cubrí con salsa, jamón, mozzarella y rodajas de tomate. | 5
+- Gratiná en horno fuerte hasta que el queso burbujee. Orégano. | 8
+
+## milanesa-caballo | Milanesa a caballo | hornalla | vacuna | - | 1 | 40 | todo | Con dos huevos fritos arriba y papas.
++ Carne para milanesa (nalga) | 200 | g | C
++ Huevos | 2.5 | u | F
++ Pan rallado | 50 | g | Pa
++ Papa | 200 | g | V
++ Aceite | 80 | ml | A
+- Empaná y freí las milanesas. | 20
+- Freí las papas en bastones. | 15
+- Hacé dos huevos fritos por milanesa y ponelos arriba. | 5
+
+## milanesa-fugazzeta | Milanesa a la fugazzeta | horno | vacuna | - | 1 | 45 | invierno | Con cebolla y mucha mozzarella.
++ Carne para milanesa (nalga) | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Cebolla | .5 | u | V
++ Mozzarella | 80 | g | F
++ Orégano | 0 | | A
+- Cociná las milanesas. | 25
+- Rehogá apenas la cebolla en pluma. | 6
+- Mozzarella y cebolla arriba, al horno hasta gratinar. | 8
+
+## sandwich-milanesa | Sándwich de milanesa completo | plancha | vacuna | - | 1 | 30 | verano | Lechuga, tomate, jamón, queso y huevo.
++ Carne para milanesa (o milanesas ya cocidas) | 150 | g | C
++ Pan francés | 1 | u | Pa
++ Lechuga | .15 | u | V
++ Tomate | .4 | u | V
++ Jamón cocido | 30 | g | F
++ Queso cremoso | 30 | g | F
++ Huevos | 1 | u | F
++ Mayonesa | 1 | cda | A
+- Calentá la milanesa en la plancha con jamón y queso arriba, tapada. | 5
+- Huevo a la plancha. | 3
+- Tostá el pan y armá con lechuga, tomate y mayonesa. | 3
+! Ideal con las milanesas que sobraron.
+
+## bifes-criolla | Bifes a la criolla | hornalla | vacuna | stacc | 1 | 60 | invierno | En cacerola, con capas de papa, cebolla, morrón y tomate.
++ Bifes de nalga | 200 | g | C
++ Papa | 200 | g | V
++ Cebolla | .5 | u | V
++ Morrón | .3 | u | V
++ Tomate | .7 | u | V
++ Caldo | 150 | ml | A
++ Orégano, pimentón y laurel | 0 | | A
++ Huevos (opcional) | .5 | u | F
+- Sellá los bifes en la cacerola y retiralos. | 8
+- Armá capas: papa en rodajas, cebolla, morrón, tomate y bifes. Repetí. | 10
+- Condimentá, agregá el caldo, tapá y cociná a fuego bajo. | 35
+- Si querés, rompé huevos arriba los últimos minutos. | 5
+! Caldo certificado para sin TACC.
+
+## bifes-ensalada | Bifes a la plancha con ensalada fresca | plancha | vacuna | stacc | 1 | 20 | verano | La cena rápida de verano.
++ Bifes de cuadril | 220 | g | C
++ Lechuga | .2 | u | V
++ Tomate | .5 | u | V
++ Cebolla | .15 | u | V
++ Aceite y vinagre | 15 | ml | A
++ Sal | 0 | | A
+- Plancha bien caliente: 2 o 3 minutos por lado. Salá al final. | 6
+- Ensalada de lechuga, tomate y cebolla. | 5
+
+## bifes-encebollados | Bifes encebollados | plancha | vacuna | stacc | 1 | 30 | todo | Con mucha cebolla dulce.
++ Bifes de cuadril | 220 | g | C
++ Cebolla | .7 | u | V
++ Manteca | 10 | g | F
++ Papa (para el puré) | 200 | g | V
+- Cebolla en pluma con manteca a fuego bajo hasta que esté dorada. | 15
+- Bifes a la plancha fuerte. | 6
+- Cubrí con la cebolla. | 0
+
+## bifes-provenzal | Bifes a la provenzal con papas | plancha | vacuna | stacc | 1 | 35 | todo | Ajo y perejil por todos lados.
++ Bifes de cuadril | 220 | g | C
++ Papa | 200 | g | V
++ Ajo | 2 | dte | V
++ Perejil | .1 | atado | V
++ Aceite | 30 | ml | A
+- Papas en cubos doradas en sartén. | 20
+- Bifes a la plancha. | 6
+- Ajo y perejil picados con aceite por encima de todo. | 2
+
+## bife-huevo | Bife con huevo frito y papas | plancha | vacuna | stacc | 1 | 35 | todo | Un clásico de bodegón.
++ Bifes de cuadril | 220 | g | C
++ Huevos | 1 | u | F
++ Papa | 200 | g | V
++ Aceite | 60 | ml | A
+- Papas fritas caseras. | 20
+- Bife a la plancha. | 6
+- Huevo frito arriba. | 3
+
+## bifes-salsa | Bifes en salsa con arroz | hornalla | vacuna | stacc | 1 | 45 | invierno | Tiernos en salsa de tomate.
++ Bifes de nalga | 200 | g | C
++ Tomate triturado | 150 | g | A
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Ajo | 1 | dte | V
++ Arroz | 70 | g | A
+- Sellá los bifes y reservá. | 6
+- Rehogá cebolla, morrón y ajo; tomate y un poco de agua. | 10
+- Volvé los bifes y cociná tapado. | 20
+- Arroz blanco aparte. | 18
+
+## estofado-papas | Estofado de carne con papas | hornalla | vacuna | stacc | 1 | 90 | invierno | Guiso tierno de domingo.
++ Carne para guiso (paleta o roast beef) | 250 | g | C
++ Papa | 250 | g | V
++ Zanahoria | .5 | u | V
++ Cebolla | .4 | u | V
++ Morrón | .25 | u | V
++ Tomate triturado | 100 | g | A
++ Caldo | 250 | ml | A
++ Pimentón y laurel | 0 | | A
+- Sellá la carne en cubos. | 10
+- Cebolla, morrón y zanahoria. | 8
+- Tomate, caldo y laurel. Tapá a fuego bajo. | 45
+- Papas en cubos hasta tiernas. | 25
+
+## guiso-arroz | Guiso de arroz con carne | hornalla | vacuna | stacc | 1 | 50 | invierno | Rendidor y calentito.
++ Carne para guiso (paleta o roast beef) | 180 | g | C
++ Arroz | 80 | g | A
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Zanahoria | .3 | u | V
++ Arvejas | 30 | g | A
++ Tomate triturado | 100 | g | A
++ Caldo | 300 | ml | A
+- Sellá la carne y rehogá las verduras. | 15
+- Tomate y caldo; cociná. | 15
+- Arroz y arvejas hasta que el arroz esté. | 18
+
+## carbonada-casa | Carbonada con zapallo y batata | hornalla | vacuna | stacc | 2 | 90 | invierno | Guiso criollo dulce y salado.
++ Carne para guiso (paleta o roast beef) | 220 | g | C
++ Zapallo | 150 | g | V
++ Batata | 120 | g | V
++ Papa | 100 | g | V
++ Choclo | .5 | u | V
++ Cebolla | .3 | u | V
++ Tomate | .5 | u | V
++ Caldo | 250 | ml | A
+- Sellá la carne, sumá cebolla y tomate. | 15
+- Caldo y cociná tapado. | 35
+- Papa, batata, zapallo y choclo hasta tiernos. | 30
+
+## empanadas-cuchillo | Empanadas de carne a cuchillo | horno | vacuna | - | 2 | 120 | todo | Jugosas, con huevo y aceituna.
++ Carne para cortar a cuchillo (paleta) | 150 | g | C
++ Cebolla | .5 | u | V
++ Cebolla de verdeo | .15 | atado | V
++ Huevos | .5 | u | F
++ Aceitunas | 3 | u | A
++ Tapas de empanada para horno | 4 | u | A
++ Comino, pimentón y ají molido | 0 | | A
+- Cortá la carne en cubitos chicos. | 15
+- Rehogá cebolla, sumá la carne y condimentá. Cocción corta. Verdeo al final. | 15
+- Enfriá el relleno. | 40
+- Armá con huevo duro y aceituna, repulgá y pintá con huevo. | 25
+- Horno fuerte hasta dorar. | 18
+
+## carne-cuchillo-salteada | Carne a cuchillo salteada con verduras | hornalla | vacuna | stacc | 1 | 30 | todo | Cubitos de carne salteados con zanahoria, morrón y papa.
++ Carne para cortar a cuchillo (paleta) | 200 | g | C
++ Papa | 150 | g | V
++ Zanahoria | .4 | u | V
++ Morrón | .3 | u | V
++ Cebolla | .3 | u | V
++ Aceite | 20 | ml | A
+- Papas en cubitos doradas en sartén. Reservá. | 15
+- Carne a fuego fuerte. | 6
+- Verduras y papas, salteá. | 6
+
+## tacos-cuchillo | Tacos de carne a cuchillo | plancha | vacuna | - | 1 | 35 | verano | Con lechuga, tomate y queso.
++ Carne para cortar a cuchillo (paleta) | 180 | g | C
++ Tortillas de trigo | 3 | u | A
++ Lechuga | .15 | u | V
++ Tomate | .4 | u | V
++ Cebolla | .2 | u | V
++ Queso cremoso | 30 | g | F
++ Comino y pimentón | 0 | | A
+- Saltá la carne picada a cuchillo con cebolla y especias. | 10
+- Calentá las tortillas. | 3
+- Armá con lechuga, tomate y queso. | 5
+! Sin TACC: tortillas de maíz.
+
+## pastel-papas | Pastel de papas | horno | vacuna | stacc | 2 | 75 | invierno | Carne picada con puré gratinado.
++ Carne picada | 180 | g | C
++ Papa | 300 | g | V
++ Cebolla | .4 | u | V
++ Morrón | .25 | u | V
++ Huevos | .5 | u | F
++ Aceitunas | 3 | u | A
++ Leche | 50 | ml | F
++ Manteca | 10 | g | F
++ Queso rallado | 20 | g | F
+- Puré con leche y manteca. | 25
+- Relleno: cebolla, morrón y carne. Huevo duro y aceitunas. | 15
+- Fuente: carne, puré arriba, queso rallado. | 5
+- Horno hasta gratinar. | 20
+
+## pastel-batata | Pastel de carne con puré de batata | horno | vacuna | stacc | 2 | 75 | invierno | La versión dulzona del pastel.
++ Carne picada | 180 | g | C
++ Batata | 300 | g | V
++ Cebolla | .4 | u | V
++ Zanahoria | .3 | u | V
++ Manteca | 10 | g | F
++ Queso rallado | 20 | g | F
+- Puré de batata con manteca. | 25
+- Relleno de carne, cebolla y zanahoria rallada. | 15
+- Armá y gratiná. | 25
+
+## albondigas-salsa | Albóndigas con salsa y arroz | hornalla | vacuna | - | 1 | 50 | invierno | Las favoritas de los chicos.
++ Carne picada | 180 | g | C
++ Pan rallado | 20 | g | Pa
++ Huevos | .4 | u | F
++ Queso rallado | 15 | g | F
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
++ Tomate triturado | 200 | g | A
++ Cebolla | .3 | u | V
++ Arroz | 70 | g | A
+- Mezclá carne, pan rallado, huevo, queso, ajo y perejil. Formá bolitas. | 15
+- Dorálas en sartén. | 10
+- Salsa: cebolla y tomate; sumá las albóndigas y cociná tapado. | 20
+- Arroz aparte. | 18
+
+## albondigas-horno | Albóndigas al horno con papas | horno | vacuna | - | 1 | 50 | todo | Todo junto en una fuente.
++ Carne picada | 180 | g | C
++ Pan rallado | 20 | g | Pa
++ Huevos | .4 | u | F
++ Ajo | 1 | dte | V
++ Papa | 200 | g | V
++ Aceite | 15 | ml | A
+- Armá las albóndigas. | 15
+- Fuente con papas en gajos y albóndigas, aceite y sal. | 5
+- Horno 200 °C, girando a mitad. | 35
+
+## hamburguesas-caseras | Hamburguesas caseras | plancha | vacuna | - | 1 | 30 | verano | Con lechuga, tomate y queso.
++ Carne picada | 180 | g | C
++ Pan de hamburguesa | 1 | u | Pa
++ Queso cremoso | 2 | feta | F
++ Lechuga | .1 | u | V
++ Tomate | .3 | u | V
++ Cebolla | .2 | u | V
++ Ajo | 1 | dte | V
+- Mezclá la carne con ajo, sal y un poco de cebolla rallada. Formá medallones. | 8
+- Plancha: 4 minutos por lado; queso arriba. | 9
+- Armá con lechuga y tomate. | 3
+
+## hamburguesa-plato | Hamburguesa al plato con ensalada | plancha | vacuna | stacc | 1 | 25 | verano | Sin pan, con ensalada de rúcula y tomate.
++ Carne picada | 180 | g | C
++ Rúcula | 40 | g | V
++ Tomate | .5 | u | V
++ Huevos | 1 | u | F
++ Aceite | 10 | ml | A
+- Medallón a la plancha. | 8
+- Huevo a la plancha arriba. | 3
+- Ensalada de rúcula y tomate. | 4
+
+## zapallo-relleno | Zapallo relleno de carne | horno | vacuna | stacc | 2 | 80 | invierno | Medio zapallo asado con carne y queso.
++ Zapallo (anco) | .5 | u | V
++ Carne picada | 150 | g | C
++ Cebolla | .3 | u | V
++ Morrón | .2 | u | V
++ Queso cremoso | 50 | g | F
+- Asá el zapallo partido al medio hasta que esté tierno. | 40
+- Relleno de carne con cebolla y morrón. | 15
+- Rellená, queso arriba y gratiná. | 15
+
+## papas-rellenas | Papas rellenas de carne y queso | horno | vacuna | stacc | 2 | 70 | invierno | Papas grandes ahuecadas y gratinadas.
++ Papa | 300 | g | V
++ Carne picada | 120 | g | C
++ Cebolla | .25 | u | V
++ Queso cremoso | 40 | g | F
++ Manteca | 10 | g | F
+- Hervi las papas enteras 15 minutos y ahuecalas. | 20
+- Relleno: carne, cebolla y el interior de la papa pisado. | 15
+- Rellená, queso arriba, horno hasta gratinar. | 25
+
+## bolognesa | Fideos con boloñesa | hornalla | vacuna | - | 1 | 45 | invierno | Salsa de carne y tomate.
++ Carne picada | 130 | g | C
++ Fideos secos | 110 | g | A
++ Tomate triturado | 150 | g | A
++ Cebolla | .3 | u | V
++ Zanahoria | .3 | u | V
++ Morrón | .2 | u | V
++ Queso rallado | 20 | g | F
+- Rehogá cebolla, zanahoria y morrón. | 8
+- Carne hasta dorar. | 8
+- Tomate y cocinar suave. | 20
+- Fideos al dente y queso rallado. | 10
+! Sin TACC: fideos certificados.
+
+## chili-casero | Chili con porotos | hornalla | vacuna | stacc | 1 | 50 | invierno | Carne picada, porotos y un toque picante.
++ Carne picada | 150 | g | C
++ Porotos cocidos | 100 | g | A
++ Cebolla | .3 | u | V
++ Morrón | .3 | u | V
++ Tomate triturado | 150 | g | A
++ Comino y pimentón | 0 | | A
++ Arroz | 60 | g | A
+- Rehogá cebolla y morrón, sumá la carne. | 12
+- Tomate, porotos y especias. Cocción suave. | 25
+- Arroz aparte. | 18
+
+## peceto-horno | Peceto al horno con papas | horno | vacuna | stacc | 1 | 90 | invierno | Entero, jugoso y con papas doradas.
++ Peceto | 250 | g | C
++ Papa | 250 | g | V
++ Cebolla | .3 | u | V
++ Ajo | 1 | dte | V
++ Aceite | 20 | ml | A
++ Romero y pimentón | 0 | | A
+- Frotá el peceto con ajo, sal y pimentón. | 5
+- Fuente con papas y cebolla en gajos. | 5
+- Horno 200 °C: 50 a 60 minutos, girando. | 60
+- Reposá antes de cortar. | 10
+
+## vitel-tone | Vitel toné | hornalla | vacuna | stacc | 2 | 90 | verano | Peceto frío con salsa de atún. De las fiestas, pero rinde todo el verano.
++ Peceto | 200 | g | C
++ Atún en lata | 40 | g | A
++ Mayonesa | 3 | cda | A
++ Crema de leche | 30 | ml | F
++ Cebolla | .3 | u | V
++ Zanahoria | .3 | u | V
++ Alcaparras | 0 | | A
+- Hervi el peceto con cebolla y zanahoria hasta que esté tierno. Enfriá en el caldo. | 70
+- Salsa: atún, mayonesa, crema y un poco del caldo, procesado. | 5
+- Cortá fino, napá y llevá a la heladera. | 10
+
+## colita-batatas | Colita de cuadril al horno con batatas | horno | vacuna | stacc | 1 | 70 | invierno | Tierna, con batatas caramelizadas.
++ Colita de cuadril | 250 | g | C
++ Batata | 250 | g | V
++ Cebolla | .3 | u | V
++ Aceite | 15 | ml | A
++ Romero | 0 | | A
+- Sellá la colita en sartén. | 8
+- Fuente con batatas y cebolla, colita arriba. | 5
+- Horno 200 °C hasta el punto que te guste. | 45
+
+## matambre-pizza-horno | Matambre a la pizza al horno | horno | vacuna | stacc | 2 | 120 | todo | Tiernizado en leche y gratinado.
++ Matambre | 250 | g | C
++ Leche | 150 | ml | F
++ Tomate triturado | 60 | g | A
++ Mozzarella | 80 | g | F
++ Jamón cocido | 30 | g | F
++ Orégano | 0 | | A
+- Cociná el matambre cubierto con leche en el horno, tapado. | 80
+- Escurrí y cubrí con salsa, jamón y mozzarella. | 5
+- Horno fuerte hasta gratinar. | 12
+
+## matambre-arrollado | Matambre arrollado frío | horno | vacuna | stacc | 2 | 150 | verano | Relleno de huevo, zanahoria y morrón. Frío con ensalada rusa.
++ Matambre | 200 | g | C
++ Huevos | .5 | u | F
++ Zanahoria | .4 | u | V
++ Morrón | .25 | u | V
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
+- Abrí el matambre, condimentá con ajo y perejil. | 5
+- Rellená con tiras de zanahoria, morrón y huevo duro. Enrollá y atá. | 15
+- Horno tapado con un poco de agua, o hervido. | 110
+- Prensalo en frío toda la noche y cortá en rodajas. | 0
+
+## osobuco-cacerola | Osobuco a la cacerola con puré de zapallo | hornalla | vacuna | stacc | 2 | 150 | invierno | Carne que se deshace.
++ Osobuco | 350 | g | C
++ Cebolla | .3 | u | V
++ Zanahoria | .3 | u | V
++ Tomate triturado | 120 | g | A
++ Caldo | 250 | ml | A
++ Zapallo | 250 | g | V
++ Manteca | 10 | g | F
+- Sellá el osobuco. | 10
+- Verduras, tomate y caldo. Tapá a fuego mínimo. | 120
+- Puré de zapallo con manteca. | 20
+
+## vacio-horno | Vacío al horno con papas | horno | vacuna | stacc | 1 | 120 | invierno | Lento, tierno y con su grasita dorada.
++ Vacío | 300 | g | C
++ Papa | 250 | g | V
++ Cebolla | .3 | u | V
++ Sal gruesa | 0 | | A
+- Vacío en fuente con la grasa hacia arriba, tapado con papel aluminio. | 5
+- Horno 180 °C. | 80
+- Destapá, agregá papas y cebolla, subí a 220 °C hasta dorar. | 35
+
+## asado-horno | Asado de tira al horno | horno | vacuna | stacc | 1 | 100 | invierno | Cuando no hay parrilla.
++ Asado de tira | 350 | g | C
++ Papa | 200 | g | V
++ Batata | 100 | g | V
++ Sal gruesa | 0 | | A
+- Asado en fuente con hueso abajo, tapado. | 5
+- Horno 180 °C. | 50
+- Destapá, papas y batatas, y dorá todo a 220 °C. | 40
+
+## carne-cacerola | Carne a la cacerola | hornalla | vacuna | stacc | 2 | 120 | invierno | Una pieza entera braseada con verduras.
++ Peceto (o nalga en pieza) | 250 | g | C
++ Cebolla | .4 | u | V
++ Zanahoria | .4 | u | V
++ Papa | 200 | g | V
++ Vino tinto | 60 | ml | B
++ Caldo | 200 | ml | A
++ Laurel | 0 | | A
+- Sellá la pieza entera. | 10
+- Cebolla y zanahoria, vino y caldo. Tapá a fuego bajo. | 70
+- Papas y 30 minutos más. | 30
+- Cortá en rodajas y napá con la salsa. | 5
+
+## salteado-carne-arroz | Salteado de carne y verduras con arroz | hornalla | vacuna | stacc | 1 | 30 | todo | Rápido de la semana.
++ Bifes de cuadril | 180 | g | C
++ Zanahoria | .4 | u | V
++ Morrón | .3 | u | V
++ Cebolla | .3 | u | V
++ Arroz | 70 | g | A
++ Aceite | 15 | ml | A
+- Arroz aparte. | 18
+- Carne en tiras a fuego fuerte. | 6
+- Verduras en juliana; salteá. | 6
+
+## fajitas-carne | Fajitas de carne | plancha | vacuna | - | 1 | 30 | verano | Tiras de carne con morrones y cebolla.
++ Bifes de cuadril | 180 | g | C
++ Morrón | .5 | u | V
++ Cebolla | .4 | u | V
++ Tortillas de trigo | 3 | u | A
++ Tomate | .3 | u | V
++ Queso crema | 1 | cda | F
+- Carne en tiras a la plancha. | 6
+- Morrón y cebolla en tiras. | 8
+- Armá en las tortillas con tomate y queso crema. | 5
+! Sin TACC: tortillas de maíz.
+
+## polenta-tuco | Polenta con tuco de carne | hornalla | vacuna | stacc | 1 | 50 | invierno | Polenta cremosa con salsa de carne y queso.
++ Polenta | 70 | g | A
++ Carne para guiso (paleta o roast beef) | 150 | g | C
++ Tomate triturado | 150 | g | A
++ Cebolla | .3 | u | V
++ Queso rallado | 20 | g | F
++ Manteca | 10 | g | F
+- Tuco: carne en cubitos, cebolla y tomate, a fuego bajo. | 35
+- Polenta con agua, manteca y queso. | 8
+- Serví con el tuco arriba. | 0
+
+## puchero | Puchero | hornalla | vacuna | stacc | 2 | 150 | invierno | Carne y verduras con su caldo.
++ Osobuco | 250 | g | C
++ Choclo | .5 | u | V
++ Papa | 150 | g | V
++ Batata | 100 | g | V
++ Zapallo | 150 | g | V
++ Zanahoria | .5 | u | V
++ Cebolla | .5 | u | V
++ Garbanzos cocidos | 40 | g | A
+- Carne con agua fría, hervor y espumá. | 15
+- Cebolla y zanahoria, fuego bajo. | 60
+- Papa, batata, choclo, zapallo y garbanzos. | 40
+- Caldo aparte, carne y verduras en fuente. | 0
+
+## salpicon-carne | Salpicón de carne | hornalla | vacuna | stacc | 1 | 60 | verano | Ensalada fría con la carne que sobró del puchero.
++ Peceto (o carne hervida) | 150 | g | C
++ Papa | 150 | g | V
++ Tomate | .5 | u | V
++ Cebolla | .2 | u | V
++ Morrón | .2 | u | V
++ Huevos | .5 | u | F
++ Aceite y vinagre | 15 | ml | A
+- Hervi la carne (si no tenés sobras) y desmenuzala. | 45
+- Papas en cubos hervidas. | 15
+- Mezclá todo con las verduras picadas y aliñá. Bien frío. | 5
+
+## mila-pollo | Milanesas de pollo | hornalla | pollo | - | 1 | 35 | todo | De pechuga, finitas y doradas.
++ Pechuga de pollo | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
++ Aceite | 60 | ml | A
+- Abrí la pechuga en filetes finos. | 8
+- Huevo con ajo y perejil; pan rallado. | 10
+- Freí 3 minutos por lado. | 12
+! Sin TACC: pan rallado sin TACC.
+
+## mila-pollo-horno | Milanesas de pollo al horno | horno | pollo | - | 1 | 35 | todo | Livianas, sin fritura.
++ Pechuga de pollo | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Queso rallado | 10 | g | F
++ Aceite | 15 | ml | A
+- Filetes finos, huevo y pan rallado mezclado con queso. | 15
+- Horno 220 °C, 8 minutos por lado. | 16
+
+## mila-pollo-napo | Milanesa de pollo napolitana | horno | pollo | - | 1 | 40 | todo | Con salsa, jamón y queso.
++ Pechuga de pollo | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Tomate triturado | 50 | g | A
++ Jamón cocido | 30 | g | F
++ Mozzarella | 70 | g | F
++ Orégano | 0 | | A
+- Cociná las milanesas. | 20
+- Salsa, jamón y mozzarella. | 5
+- Gratiná. | 8
+
+## suprema-ensalada | Suprema a la plancha con ensalada | plancha | pollo | stacc | 1 | 20 | verano | Pechuga jugosa con lechuga, tomate y zanahoria.
++ Pechuga de pollo | 220 | g | C
++ Lechuga | .2 | u | V
++ Tomate | .5 | u | V
++ Zanahoria | .3 | u | V
++ Limón | .25 | u | V
++ Aceite | 10 | ml | A
+- Abrí la pechuga en mariposa para que quede pareja. | 3
+- Plancha fuerte: 4 o 5 minutos por lado. | 10
+- Ensalada con zanahoria rallada y limón. | 5
+
+## pechuga-limon | Pechuga grillada al limón | plancha | pollo | stacc | 1 | 30 | verano | Marinada en limón, ajo y orégano.
++ Pechuga de pollo | 220 | g | C
++ Limón | .5 | u | V
++ Ajo | 1 | dte | V
++ Orégano | 0 | | A
++ Aceite | 10 | ml | A
++ Arroz | 60 | g | A
+- Marinala con limón, ajo, orégano y aceite. | 15
+- Plancha fuerte. | 10
+- Arroz blanco aparte. | 18
+
+## pollo-verdeo-crema | Pechugas al verdeo con crema | hornalla | pollo | stacc | 1 | 30 | invierno | Cremosas, con puré o arroz.
++ Pechuga de pollo | 200 | g | C
++ Cebolla de verdeo | .3 | atado | V
++ Crema de leche | 80 | ml | F
++ Manteca | 10 | g | F
++ Papa (para el puré) | 200 | g | V
+- Pechuga en tiras dorada en sartén. | 8
+- Verdeo con manteca. | 4
+- Crema y reducí. | 5
+
+## pollo-horno-papas | Pollo al horno con papas | horno | pollo | stacc | 1 | 70 | invierno | Pata y muslo dorados con papas.
++ Pata y muslo de pollo | 400 | g | C
++ Papa | 250 | g | V
++ Cebolla | .3 | u | V
++ Ajo | 1 | dte | V
++ Limón | .25 | u | V
++ Pimentón y orégano | 0 | | A
++ Aceite | 15 | ml | A
+- Condimentá el pollo con ajo, limón y pimentón. | 5
+- Fuente con papas y cebolla en gajos. | 5
+- Horno 200 °C, dando vuelta a mitad. | 55
+
+## pollo-horno-batatas | Pollo al horno con batatas y zanahorias | horno | pollo | stacc | 1 | 70 | invierno | Dulce, dorado y fácil.
++ Pata y muslo de pollo | 400 | g | C
++ Batata | 200 | g | V
++ Zanahoria | .5 | u | V
++ Cebolla | .3 | u | V
++ Miel | 1 | cdta | A
++ Aceite | 15 | ml | A
+- Fuente con batata y zanahoria en trozos, pollo arriba. | 8
+- Horno 200 °C. | 45
+- Pintá con miel y dorá 10 minutos más. | 10
+
+## pechuga-rellena-horno | Pechugas rellenas de jamón y queso | horno | pollo | stacc | 2 | 45 | todo | Arrolladas y gratinadas.
++ Pechuga de pollo | 220 | g | C
++ Jamón cocido | 30 | g | F
++ Queso cremoso | 40 | g | F
++ Papa | 200 | g | V
++ Aceite | 15 | ml | A
+- Abrí y aplastá las pechugas. | 5
+- Jamón y queso, enrollá y cerrá con palillos. | 8
+- Fuente con papas, horno 200 °C. | 35
+
+## arroz-con-pollo | Arroz con pollo | hornalla | pollo | stacc | 1 | 45 | invierno | El clásico de la abuela.
++ Pechuga de pollo | 180 | g | C
++ Arroz | 80 | g | A
++ Cebolla | .3 | u | V
++ Morrón | .3 | u | V
++ Arvejas | 30 | g | A
++ Caldo | 250 | ml | A
++ Cúrcuma o azafrán | 0 | | A
+- Pollo en cubos dorado. | 8
+- Cebolla y morrón. | 6
+- Arroz, cúrcuma y caldo. Tapá. | 18
+- Arvejas y reposo. | 3
+
+## guiso-pollo | Guiso de pollo con papas | hornalla | pollo | stacc | 1 | 50 | invierno | Calentito y rendidor.
++ Pechuga de pollo | 180 | g | C
++ Papa | 200 | g | V
++ Zanahoria | .4 | u | V
++ Zapallo | 100 | g | V
++ Cebolla | .3 | u | V
++ Tomate triturado | 100 | g | A
++ Caldo | 300 | ml | A
+- Dorá el pollo en cubos. | 8
+- Cebolla, tomate y caldo. | 8
+- Papa, zanahoria y zapallo hasta tiernos. | 30
+
+## pollo-curry-suave | Pollo al curry suave con arroz | hornalla | pollo | stacc | 1 | 35 | todo | Cremoso y apto para chicos.
++ Pechuga de pollo | 180 | g | C
++ Crema de leche | 60 | ml | F
++ Curry | 0 | | A
++ Cebolla | .3 | u | V
++ Zanahoria | .3 | u | V
++ Arroz | 70 | g | A
+- Arroz aparte. | 18
+- Pollo en cubos y cebolla. | 8
+- Zanahoria rallada, curry y crema. | 8
+! Curry certificado para sin TACC.
+
+## fajitas-pollo | Fajitas de pollo | plancha | pollo | - | 1 | 30 | verano | Con morrón, cebolla y palta.
++ Pechuga de pollo | 180 | g | C
++ Morrón | .4 | u | V
++ Cebolla | .3 | u | V
++ Tortillas de trigo | 3 | u | A
++ Palta | .3 | u | V
++ Limón | .25 | u | V
+- Pollo en tiras a la plancha. | 8
+- Morrón y cebolla. | 8
+- Armá con palta y limón. | 5
+
+## tacos-pollo | Tacos de pollo | plancha | pollo | - | 1 | 30 | verano | Con lechuga, tomate y queso crema.
++ Pechuga de pollo | 160 | g | C
++ Tortillas de trigo | 3 | u | A
++ Lechuga | .15 | u | V
++ Tomate | .4 | u | V
++ Queso crema | 1 | cda | F
++ Comino y pimentón | 0 | | A
+- Pollo en cubitos con especias a la plancha. | 10
+- Calentá las tortillas. | 3
+- Armá. | 5
+
+## wrap-pollo | Wraps de pollo y rúcula | plancha | pollo | - | 1 | 20 | verano | Para llevar o cena liviana.
++ Pechuga de pollo | 150 | g | C
++ Tortillas de trigo | 2 | u | A
++ Rúcula | 30 | g | V
++ Tomate | .4 | u | V
++ Queso crema | 1 | cda | F
+- Pollo en tiras a la plancha. | 8
+- Untá las tortillas con queso crema, rellená y enrollá. | 5
+
+## cesar-casera | Ensalada César casera | plancha | pollo | - | 1 | 25 | verano | Lechuga, pollo grillado, croutons y queso.
++ Pechuga de pollo | 150 | g | C
++ Lechuga | .3 | u | V
++ Pan francés | .3 | u | Pa
++ Queso rallado | 20 | g | F
++ Mayonesa | 1 | cda | A
++ Limón | .25 | u | V
++ Ajo | 1 | dte | V
+- Pollo a la plancha en tiras. | 10
+- Croutons: pan en cubitos tostado en la plancha. | 5
+- Aderezo: mayonesa, limón, ajo y queso. Mezclá todo. | 5
+! Sin TACC: sin croutons o pan sin TACC.
+
+## ensalada-pollo-choclo | Ensalada de pollo, choclo y tomate | hornalla | pollo | stacc | 1 | 25 | verano | Completa y fresca.
++ Pechuga de pollo | 150 | g | C
++ Lechuga | .2 | u | V
++ Tomate | .5 | u | V
++ Choclo | .5 | u | V
++ Zanahoria | .3 | u | V
++ Aceite y vinagre | 15 | ml | A
+- Hervi o grillá el pollo y desmenuzalo. | 15
+- Mezclá con las verduras y aliñá. | 5
+
+## salpicon-pollo | Salpicón de pollo | hornalla | pollo | stacc | 1 | 30 | verano | Frío, con papa, huevo y mayonesa.
++ Pechuga de pollo | 150 | g | C
++ Papa | 120 | g | V
++ Huevos | .5 | u | F
++ Zanahoria | .3 | u | V
++ Arvejas | 30 | g | A
++ Mayonesa | 1 | cda | A
+- Hervi pollo, papas, zanahoria y huevo. | 20
+- Cortá en cubos y mezclá con arvejas y mayonesa. | 5
+- Frío de heladera. | 0
+
+## sandwich-pollo | Sándwich de pollo completo | plancha | pollo | - | 1 | 20 | verano | Pechuga, lechuga, tomate, queso y huevo.
++ Pechuga de pollo | 150 | g | C
++ Pan francés | 1 | u | Pa
++ Lechuga | .1 | u | V
++ Tomate | .3 | u | V
++ Queso cremoso | 30 | g | F
++ Mayonesa | 1 | cda | A
+- Pechuga fina a la plancha, queso arriba. | 8
+- Armá en el pan tostado. | 3
+
+## hamburguesas-pollo | Hamburguesas de pollo | plancha | pollo | - | 1 | 30 | verano | Caseras, con zanahoria rallada.
++ Pechuga de pollo | 160 | g | C
++ Zanahoria | .3 | u | V
++ Cebolla | .2 | u | V
++ Pan rallado | 15 | g | Pa
++ Pan de hamburguesa | 1 | u | Pa
++ Lechuga | .1 | u | V
++ Tomate | .3 | u | V
+- Procesá el pollo con zanahoria y cebolla; sumá pan rallado. | 10
+- Formá medallones y cocinalos en la plancha. | 10
+- Armá. | 3
+
+## nuggets-horno | Nuggets caseros al horno | horno | pollo | - | 1 | 35 | todo | Los que los chicos piden.
++ Pechuga de pollo | 180 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 40 | g | Pa
++ Queso rallado | 10 | g | F
++ Papa | 150 | g | V
+- Pollo en bocados, huevo y pan rallado con queso. | 12
+- Fuente con papas en bastones. | 5
+- Horno 220 °C, dando vuelta. | 20
+
+## pollo-mostaza | Pollo a la mostaza | hornalla | pollo | stacc | 1 | 30 | todo | Salsa cremosa de mostaza.
++ Pechuga de pollo | 200 | g | C
++ Mostaza | 1 | cda | A
++ Crema de leche | 60 | ml | F
++ Cebolla | .25 | u | V
++ Papa | 200 | g | V
+- Papas hervidas. | 20
+- Pollo en tiras dorado con cebolla. | 8
+- Mostaza y crema. | 4
+
+## pollo-limon-horno | Pollo al limón al horno | horno | pollo | stacc | 1 | 60 | todo | Con mucho limón y romero.
++ Pata y muslo de pollo | 400 | g | C
++ Limón | .75 | u | V
++ Ajo | 2 | dte | V
++ Papa | 200 | g | V
++ Romero | 0 | | A
++ Aceite | 15 | ml | A
+- Marinala con limón y ajo. | 15
+- Fuente con papas, horno 200 °C. | 50
+
+## pollo-salsa-arroz | Pollo en salsa de tomate con arroz | hornalla | pollo | stacc | 1 | 40 | invierno | Simple y rico.
++ Pechuga de pollo | 180 | g | C
++ Tomate triturado | 150 | g | A
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Arroz | 70 | g | A
+- Pollo dorado; cebolla y morrón. | 12
+- Tomate y cocinar tapado. | 15
+- Arroz aparte. | 18
+
+## pastel-pollo | Pastel de papa y pollo | horno | pollo | stacc | 2 | 70 | invierno | Pollo desmenuzado con puré gratinado.
++ Pechuga de pollo | 180 | g | C
++ Papa | 300 | g | V
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Leche | 50 | ml | F
++ Queso rallado | 20 | g | F
+- Hervi el pollo y desmenuzalo. | 20
+- Relleno con cebolla y morrón. | 10
+- Puré, armá y gratiná. | 30
+
+## empanadas-pollo | Empanadas de pollo | horno | pollo | - | 2 | 100 | todo | Jugosas, con morrón y verdeo.
++ Pechuga de pollo | 130 | g | C
++ Cebolla | .4 | u | V
++ Morrón | .25 | u | V
++ Cebolla de verdeo | .15 | atado | V
++ Tapas de empanada para horno | 4 | u | A
++ Pimentón y comino | 0 | | A
+- Hervi y desmenuzá el pollo. | 20
+- Rehogá cebolla y morrón; sumá pollo y verdeo. Enfriá. | 30
+- Armá y horneá. | 30
+
+## tarta-pollo | Tarta de pollo | horno | pollo | - | 1 | 60 | todo | Pollo, cebolla, huevo y queso.
++ Pechuga de pollo | 130 | g | C
++ Tapas de tarta | .3 | u | A
++ Cebolla | .3 | u | V
++ Huevos | .7 | u | F
++ Queso cremoso | 30 | g | F
++ Crema de leche | 30 | ml | F
+- Pollo hervido y desmenuzado con cebolla rehogada. | 25
+- Mezclá con huevo, crema y queso. | 5
+- Rellená la tarta y horneá. | 30
+
+## stroganoff-pollo | Strogonoff de pollo | hornalla | pollo | stacc | 1 | 30 | invierno | Cremoso, con arroz o papas.
++ Pechuga de pollo | 180 | g | C
++ Cebolla | .3 | u | V
++ Crema de leche | 70 | ml | F
++ Tomate triturado | 40 | g | A
++ Mostaza | 1 | cdta | A
++ Arroz | 70 | g | A
+- Arroz aparte. | 18
+- Pollo en tiras y cebolla. | 8
+- Tomate, mostaza y crema. | 6
+
+## salteado-pollo | Salteado de pollo y verduras | hornalla | pollo | stacc | 1 | 25 | verano | Zanahoria, morrón y cebolla, a fuego fuerte.
++ Pechuga de pollo | 180 | g | C
++ Zanahoria | .4 | u | V
++ Morrón | .4 | u | V
++ Cebolla | .3 | u | V
++ Arroz | 60 | g | A
++ Aceite | 15 | ml | A
+- Arroz aparte. | 18
+- Pollo en tiras. | 6
+- Verduras en juliana. | 5
+
+## pollo-portuguesa | Pollo a la portuguesa | hornalla | pollo | stacc | 1 | 40 | todo | Con morrones, tomate y cebolla.
++ Pechuga de pollo | 200 | g | C
++ Morrón | .5 | u | V
++ Tomate | .7 | u | V
++ Cebolla | .4 | u | V
++ Ajo | 1 | dte | V
++ Papa | 150 | g | V
+- Dorá el pollo. | 8
+- Cebolla, ajo y morrones en tiras. | 8
+- Tomate y papas en rodajas finas, tapá. | 20
+
+## brochetas-pollo | Brochetas de pollo y verduras | plancha | pollo | stacc | 1 | 30 | verano | Coloridas, para el patio.
++ Pechuga de pollo | 180 | g | C
++ Morrón | .3 | u | V
++ Cebolla | .3 | u | V
++ Tomates cherry | 4 | u | V
++ Limón | .25 | u | V
++ Palitos de brochette | 3 | u | A
+- Armá las brochetas con pollo en cubos y verduras. | 10
+- Plancha, girando. | 12
+- Limón al servir. | 0
+
+## pollo-pure-zapallo | Pechuga a la plancha con puré de zapallo | plancha | pollo | stacc | 1 | 30 | invierno | Liviano y reconfortante.
++ Pechuga de pollo | 200 | g | C
++ Zapallo | 250 | g | V
++ Manteca | 10 | g | F
++ Nuez moscada | 0 | | A
+- Zapallo hervido y pisado con manteca. | 20
+- Pechuga a la plancha. | 10
+
+## sopa-pollo | Sopa de pollo con fideos | hornalla | pollo | - | 1 | 50 | invierno | La que cura todo.
++ Pechuga de pollo | 120 | g | C
++ Fideos secos (cabello de ángel) | 40 | g | A
++ Zanahoria | .4 | u | V
++ Papa | 100 | g | V
++ Zapallo | 80 | g | V
++ Cebolla | .3 | u | V
++ Queso rallado | 10 | g | F
+- Hervi pollo y verduras en agua con sal. | 35
+- Desmenuzá el pollo; sumá los fideos. | 6
+- Queso rallado al servir. | 0
+
+## suprema-maryland | Suprema Maryland | hornalla | pollo | - | 2 | 45 | todo | Suprema con banana frita, choclo cremoso y papas.
++ Pechuga de pollo | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Banana | .5 | u | V
++ Choclo cremoso en lata | 80 | g | A
++ Papa | 150 | g | V
++ Aceite | 80 | ml | A
+- Suprema empanada y frita. | 15
+- Papas fritas. | 15
+- Banana frita y choclo cremoso caliente. | 8
+
+## pollo-crema-choclo | Pollo con crema de choclo | hornalla | pollo | stacc | 1 | 30 | invierno | Salsa dulce y suave.
++ Pechuga de pollo | 180 | g | C
++ Choclo cremoso en lata | 100 | g | A
++ Crema de leche | 40 | ml | F
++ Cebolla | .25 | u | V
++ Papa | 150 | g | V
+- Papas hervidas. | 20
+- Pollo y cebolla dorados. | 8
+- Choclo cremoso y crema. | 5
+
+## pollo-remolacha-rucula | Pollo grillado con remolacha y rúcula | plancha | pollo | stacc | 1 | 50 | verano | Ensalada completa de colores.
++ Pechuga de pollo | 160 | g | C
++ Remolacha | .5 | u | V
++ Rúcula | 40 | g | V
++ Queso cremoso | 30 | g | F
++ Aceite y vinagre | 15 | ml | A
+- Hervi la remolacha y cortala en cubos. | 40
+- Pollo a la plancha en tiras. | 10
+- Mezclá todo con queso en cubitos. | 3
+
+## pollo-arvejas | Pollo con arvejas y huevo | hornalla | pollo | stacc | 1 | 30 | todo | Salteado tipo revuelto, rápido.
++ Pechuga de pollo | 180 | g | C
++ Arvejas | 50 | g | A
++ Huevos | 1 | u | F
++ Cebolla | .3 | u | V
++ Papa | 150 | g | V
++ Aceite | 30 | ml | A
+- Papas en cubitos fritas. | 15
+- Pollo y cebolla salteados. | 8
+- Arvejas y huevo batido, mezclá hasta cuajar. | 3
+
+## pollo-queso-azul | Pechuga con salsa de queso y fideos | hornalla | pollo | - | 1 | 25 | invierno | Salsa de queso cremoso y crema.
++ Pechuga de pollo | 200 | g | C
++ Queso cremoso | 40 | g | F
++ Crema de leche | 60 | ml | F
++ Fideos secos | 80 | g | A
+- Fideos aparte. | 10
+- Pechuga en tiras dorada. | 8
+- Crema y queso hasta fundir. | 4
+
+## merluza-romana | Merluza a la romana | hornalla | pescado | - | 1 | 25 | todo | Filet rebozado y frito, con limón.
++ Filet de merluza | 200 | g | P
++ Harina | 30 | g | A
++ Huevos | .5 | u | F
++ Leche | 30 | ml | F
++ Limón | .25 | u | V
++ Aceite | 60 | ml | A
+- Rebozador: harina, huevo y leche. | 5
+- Pasá los filetes y freí hasta dorar. | 8
+- Limón al servir. | 0
+! Sin TACC: premezcla sin TACC.
+
+## mila-merluza-horno | Milanesas de merluza al horno | horno | pescado | - | 1 | 30 | todo | Livianas, con puré o ensalada.
++ Filet de merluza | 200 | g | P
++ Huevos | .5 | u | F
++ Pan rallado | 40 | g | Pa
++ Perejil | .1 | atado | V
++ Limón | .25 | u | V
+- Huevo con perejil y pan rallado. | 8
+- Horno 220 °C, 8 minutos por lado. | 16
+
+## merluza-horno-papas | Merluza al horno con papas | horno | pescado | stacc | 1 | 40 | invierno | Todo en una fuente.
++ Filet de merluza | 200 | g | P
++ Papa | 200 | g | V
++ Cebolla | .3 | u | V
++ Tomate | .4 | u | V
++ Limón | .25 | u | V
++ Aceite | 15 | ml | A
+- Papas en rodajas finas con cebolla, al horno. | 20
+- Filet arriba con tomate y limón. | 3
+- Horno hasta que el pescado se separe en lascas. | 12
+
+## salmon-ensalada | Salmón a la plancha con ensalada | plancha | pescado | stacc | 1 | 20 | verano | Jugoso, con rúcula y tomate.
++ Salmón rosado | 180 | g | P
++ Rúcula | 40 | g | V
++ Tomate | .5 | u | V
++ Limón | .25 | u | V
++ Aceite | 10 | ml | A
+- Plancha medio-fuerte: piel abajo 4 minutos, vuelta 2. | 6
+- Ensalada de rúcula y tomate con limón. | 3
+
+## salmon-horno-batata | Salmón al horno con batatas | horno | pescado | stacc | 1 | 40 | invierno | Con batata asada y limón.
++ Salmón rosado | 180 | g | P
++ Batata | 200 | g | V
++ Limón | .25 | u | V
++ Manteca | 10 | g | F
+- Batatas en cubos al horno. | 20
+- Salmón arriba con manteca y limón. | 2
+- Horno 200 °C. | 12
+
+## ensalada-atun-arroz | Ensalada de atún y arroz | hornalla | pescado | stacc | 1 | 25 | verano | Fría y rápida.
++ Atún en lata | 80 | g | A
++ Arroz | 60 | g | A
++ Tomate | .5 | u | V
++ Choclo | .3 | u | V
++ Huevos | .5 | u | F
++ Aceite y limón | 15 | ml | A
+- Hervi el arroz y el huevo; enfriá. | 20
+- Mezclá con atún, tomate y choclo. Aliñá. | 5
+
+## tarta-atun | Tarta de atún | horno | pescado | - | 1 | 50 | todo | Atún, cebolla, morrón y huevo.
++ Atún en lata | 80 | g | A
++ Tapas de tarta | .3 | u | A
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Huevos | .7 | u | F
++ Queso cremoso | 30 | g | F
+- Rehogá cebolla y morrón; sumá el atún. | 10
+- Mezclá con huevos y queso. | 3
+- Rellená y horneá. | 30
+
+## empanadas-atun | Empanadas de atún | horno | pescado | - | 2 | 70 | todo | Con cebolla, morrón y huevo.
++ Atún en lata | 80 | g | A
++ Tapas de empanada para horno | 4 | u | A
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Huevos | .5 | u | F
+- Relleno: cebolla, morrón, atún y huevo duro. Enfriá. | 25
+- Armá y horneá. | 25
+
+## fideos-atun | Fideos con atún y tomate | hornalla | pescado | - | 1 | 20 | todo | Rapidísimo, con lo que hay en la alacena.
++ Fideos secos | 100 | g | A
++ Atún en lata | 80 | g | A
++ Tomate triturado | 100 | g | A
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
+- Fideos al dente. | 10
+- Ajo, tomate y atún, 5 minutos. | 6
+- Mezclá con perejil. | 0
+
+## tomates-rellenos | Tomates rellenos de atún | hornalla | pescado | stacc | 1 | 20 | verano | Fríos, con arroz y mayonesa.
++ Tomate | 2 | u | V
++ Atún en lata | 70 | g | A
++ Arroz | 30 | g | A
++ Mayonesa | 1 | cda | A
++ Huevos | .5 | u | F
+- Ahuecá los tomates. | 5
+- Relleno: arroz cocido, atún, mayonesa y huevo picado. | 12
+- Rellená y enfriá. | 0
+
+## trucha-plancha | Trucha a la plancha con papas | plancha | pescado | stacc | 1 | 30 | todo | Con manteca y limón.
++ Trucha | 200 | g | P
++ Papa | 150 | g | V
++ Manteca | 10 | g | F
++ Limón | .25 | u | V
+- Papas hervidas. | 20
+- Trucha a la plancha con manteca, piel abajo. | 6
+- Limón. | 0
+
+## pescado-provenzal | Filet de pescado a la provenzal | plancha | pescado | stacc | 1 | 15 | verano | Ajo y perejil, nada más.
++ Filet de merluza | 200 | g | P
++ Ajo | 2 | dte | V
++ Perejil | .1 | atado | V
++ Aceite | 15 | ml | A
++ Lechuga | .2 | u | V
+- Plancha caliente: 3 minutos por lado. | 6
+- Ajo y perejil con aceite arriba. | 1
+- Ensalada de lechuga. | 3
+
+## pescado-salsa-horno | Pescado al horno en salsa de tomate y morrones | horno | pescado | stacc | 1 | 35 | invierno | Jugoso y con salsa para mojar.
++ Filet de merluza | 200 | g | P
++ Tomate triturado | 120 | g | A
++ Morrón | .3 | u | V
++ Cebolla | .3 | u | V
++ Arroz | 60 | g | A
+- Salsa con cebolla, morrón y tomate. | 10
+- Fuente con salsa y filet arriba. Horno. | 15
+- Arroz aparte. | 18
+
+## hamburguesas-atun | Hamburguesas de atún | plancha | pescado | - | 1 | 25 | verano | Con ensalada.
++ Atún en lata | 100 | g | A
++ Huevos | .5 | u | F
++ Pan rallado | 20 | g | Pa
++ Cebolla de verdeo | .1 | atado | V
++ Lechuga | .2 | u | V
++ Tomate | .4 | u | V
+- Mezclá atún, huevo, pan rallado y verdeo. Formá medallones. | 8
+- Plancha con poco aceite. | 8
+- Ensalada. | 3
+
+## arroz-atun | Arroz con atún y arvejas | hornalla | pescado | stacc | 1 | 25 | todo | Simple y de alacena.
++ Arroz | 70 | g | A
++ Atún en lata | 80 | g | A
++ Arvejas | 40 | g | A
++ Cebolla | .25 | u | V
++ Morrón | .2 | u | V
+- Rehogá cebolla y morrón; sumá arroz y agua. | 20
+- Atún y arvejas al final. | 3
+
+## tortilla-papa | Tortilla de papas | hornalla | huevos | vegetariano,stacc | 2 | 40 | todo | Jugosa, con o sin cebolla.
++ Papa | 250 | g | V
++ Huevos | 2 | u | F
++ Cebolla | .3 | u | V
++ Aceite | 60 | ml | A
+- Papas en láminas finas cocidas en aceite a fuego bajo con la cebolla. | 20
+- Escurrí y mezclá con los huevos batidos y sal. | 5
+- Sartén con poco aceite, fuego bajo; dala vuelta con un plato. | 10
+
+## revuelto-gramajo | Revuelto Gramajo | hornalla | huevos | stacc | 1 | 25 | todo | Papas pay, jamón, huevo y arvejas.
++ Papa | 200 | g | V
++ Huevos | 2 | u | F
++ Jamón cocido | 40 | g | F
++ Cebolla | .3 | u | V
++ Arvejas | 30 | g | A
++ Aceite | 50 | ml | A
+- Papas en bastones finitos fritas. | 12
+- Cebolla y jamón en tiras. | 5
+- Huevos y papas; revolvé hasta cuajar. Arvejas. | 3
+
+## huevos-rellenos | Huevos rellenos | hornalla | huevos | vegetariano,stacc | 1 | 25 | verano | Para la picada o una cena fresca.
++ Huevos | 2 | u | F
++ Mayonesa | 1 | cda | A
++ Atún en lata (opcional) | 30 | g | A
++ Perejil | .05 | atado | V
+- Hervi los huevos 10 minutos y enfriá. | 15
+- Mezclá las yemas con mayonesa (y atún si querés). | 5
+- Rellená las claras. | 3
+
+## omelette | Omelette de jamón y queso | hornalla | huevos | stacc | 1 | 10 | todo | La cena de 10 minutos.
++ Huevos | 2 | u | F
++ Jamón cocido | 30 | g | F
++ Queso cremoso | 30 | g | F
++ Manteca | 5 | g | F
+- Batí los huevos con sal. | 2
+- Sartén con manteca, volcá y cociná a fuego medio. | 3
+- Jamón y queso en una mitad, doblá. | 2
+
+## frittata-horno | Frittata de verduras al horno | horno | huevos | vegetariano,stacc | 1 | 35 | todo | Huevos con zapallo, zanahoria y queso.
++ Huevos | 2 | u | F
++ Zapallo | 80 | g | V
++ Zanahoria | .3 | u | V
++ Cebolla | .25 | u | V
++ Queso cremoso | 30 | g | F
+- Rehogá cebolla, zanahoria y zapallo rallados. | 8
+- Mezclá con huevos y queso en una fuente. | 3
+- Horno 180 °C hasta que cuaje. | 20
+
+## huevo-papas | Huevos fritos con papas | hornalla | huevos | vegetariano,stacc | 1 | 25 | todo | Un clásico salvador.
++ Huevos | 2 | u | F
++ Papa | 250 | g | V
++ Aceite | 70 | ml | A
+- Papas fritas. | 15
+- Huevos fritos. | 4
+
+## tortilla-zapallo | Tortilla de zapallo y queso | hornalla | huevos | vegetariano,stacc | 1 | 30 | invierno | Dulzona y con queso derretido.
++ Zapallo | 200 | g | V
++ Huevos | 2 | u | F
++ Queso cremoso | 30 | g | F
++ Cebolla | .25 | u | V
+- Zapallo rallado y cebolla rehogados. | 10
+- Huevos y queso; cociná tapado a fuego bajo. | 10
+- Dala vuelta. | 4
+
+## nidos-papa | Huevos al horno en nidos de papa | horno | huevos | vegetariano,stacc | 1 | 40 | invierno | Puré en nido con huevo y queso.
++ Papa | 250 | g | V
++ Huevos | 2 | u | F
++ Queso rallado | 15 | g | F
++ Manteca | 10 | g | F
+- Puré con manteca. | 20
+- Formá nidos en una fuente y poné un huevo en cada uno. | 5
+- Queso y horno hasta que cuaje la clara. | 12
+
+## guiso-lentejas | Guiso de lentejas | hornalla | huevos | stacc | 1 | 60 | invierno | Con carne, zapallo y papa.
++ Lentejas | 80 | g | A
++ Carne para guiso (paleta o roast beef) | 100 | g | C
++ Papa | 120 | g | V
++ Zapallo | 100 | g | V
++ Zanahoria | .3 | u | V
++ Cebolla | .3 | u | V
++ Tomate triturado | 100 | g | A
++ Caldo | 350 | ml | A
+- Sellá la carne y rehogá verduras. | 15
+- Lentejas, tomate, caldo, papa y zapallo. | 40
+
+## ensalada-lentejas | Ensalada de lentejas | hornalla | huevos | vegano,vegetariano,stacc | 1 | 30 | verano | Fresca, con tomate, zanahoria y cebolla.
++ Lentejas | 70 | g | A
++ Tomate | .5 | u | V
++ Zanahoria | .3 | u | V
++ Cebolla | .2 | u | V
++ Perejil | .1 | atado | V
++ Aceite y limón | 15 | ml | A
+- Hervi las lentejas hasta tiernas, sin que se deshagan. Enfriá. | 20
+- Mezclá con las verduras picadas y aliñá. | 5
+
+## hamb-lentejas-casa | Hamburguesas de lentejas | plancha | huevos | vegetariano | 1 | 40 | todo | Con zanahoria, en pan o al plato.
++ Lentejas | 70 | g | A
++ Zanahoria | .3 | u | V
++ Cebolla | .2 | u | V
++ Pan rallado | 20 | g | Pa
++ Huevos | .3 | u | F
++ Lechuga | .1 | u | V
++ Tomate | .3 | u | V
+- Lentejas cocidas pisadas con zanahoria, cebolla, huevo y pan rallado. | 25
+- Medallones a la plancha. | 8
+- Con lechuga y tomate. | 2
+
+## guiso-garbanzos-zapallo | Guiso de garbanzos y zapallo | hornalla | huevos | vegano,vegetariano,stacc | 1 | 40 | invierno | Espeso y con pimentón.
++ Garbanzos cocidos | 150 | g | A
++ Zapallo | 150 | g | V
++ Papa | 100 | g | V
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Tomate triturado | 100 | g | A
++ Pimentón | 0 | | A
+- Cebolla y morrón. | 8
+- Tomate, zapallo, papa y agua. | 20
+- Garbanzos y 10 minutos más. | 10
+
+## ensalada-garbanzos | Ensalada de garbanzos | hornalla | huevos | vegano,vegetariano,stacc | 1 | 15 | verano | Con tomate, cebolla morada y perejil.
++ Garbanzos cocidos | 120 | g | A
++ Tomate | .5 | u | V
++ Cebolla | .2 | u | V
++ Morrón | .2 | u | V
++ Perejil | .1 | atado | V
++ Aceite y limón | 15 | ml | A
+- Picá las verduras y mezclá con los garbanzos. Aliñá. | 10
+
+## hummus | Hummus con bastones de verdura | hornalla | huevos | vegano,vegetariano,stacc | 1 | 15 | verano | Para picar fresco.
++ Garbanzos cocidos | 100 | g | A
++ Ajo | 1 | dte | V
++ Limón | .25 | u | V
++ Aceite | 15 | ml | A
++ Zanahoria | .5 | u | V
++ Pimentón y comino | 0 | | A
+- Procesá garbanzos, ajo, limón, aceite y un poco de agua. | 5
+- Bastones de zanahoria para mojar. | 5
+
+## guiso-porotos | Guiso de porotos | hornalla | huevos | stacc | 1 | 60 | invierno | Porotos con carne y zapallo.
++ Porotos cocidos | 120 | g | A
++ Carne para guiso (paleta o roast beef) | 100 | g | C
++ Zapallo | 100 | g | V
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Tomate triturado | 100 | g | A
+- Sellá la carne con cebolla y morrón. | 15
+- Tomate, porotos, zapallo y agua. Cociná. | 35
+
+## lentejas-arroz | Lentejas con arroz y huevo | hornalla | huevos | vegetariano,stacc | 1 | 35 | todo | Simple, completo y barato.
++ Lentejas | 60 | g | A
++ Arroz | 50 | g | A
++ Cebolla | .4 | u | V
++ Huevos | 1 | u | F
++ Aceite | 15 | ml | A
+- Hervi las lentejas. | 20
+- Cebolla dorada; sumá lentejas y arroz con agua. | 18
+- Huevo frito arriba. | 4
+
+## fideos-tuco | Fideos con tuco | hornalla | pastas | vegetariano | 1 | 35 | todo | Salsa de tomate casera.
++ Fideos secos | 110 | g | A
++ Tomate triturado | 150 | g | A
++ Cebolla | .3 | u | V
++ Morrón | .2 | u | V
++ Ajo | 1 | dte | V
++ Queso rallado | 20 | g | F
+- Rehogá cebolla, morrón y ajo. | 8
+- Tomate, orégano y laurel, fuego bajo. | 20
+- Fideos al dente y queso. | 10
+! Sin TACC: fideos certificados.
+
+## fideos-manteca | Fideos con manteca y queso | hornalla | pastas | vegetariano | 1 | 15 | todo | El plato de emergencia que todos aman.
++ Fideos secos | 110 | g | A
++ Manteca | 15 | g | F
++ Queso rallado | 25 | g | F
+- Fideos al dente. | 10
+- Manteca y queso. | 1
+
+## fideos-crema-choclo | Fideos con crema y choclo | hornalla | pastas | vegetariano | 1 | 20 | invierno | Cremosos y dulzones.
++ Fideos secos | 110 | g | A
++ Choclo cremoso en lata | 60 | g | A
++ Crema de leche | 50 | ml | F
++ Cebolla | .2 | u | V
++ Queso rallado | 15 | g | F
+- Fideos. | 10
+- Cebolla rehogada, choclo y crema. | 6
+
+## noquis-papa | Ñoquis de papa caseros | hornalla | pastas | vegetariano | 2 | 70 | invierno | Para el 29, con tuco o manteca.
++ Papa | 250 | g | V
++ Harina | 80 | g | A
++ Huevos | .3 | u | F
++ Tomate triturado | 120 | g | A
++ Queso rallado | 20 | g | F
+- Hervi las papas con cáscara, pelalas y hacé puré. | 30
+- Sumá harina y huevo hasta formar una masa. | 10
+- Cortá los ñoquis y hervilos hasta que suban. | 15
+- Con tuco o manteca y queso. | 5
+
+## ravioles-mixta | Ravioles con salsa mixta | hornalla | pastas | vegetariano | 1 | 25 | invierno | Salsa rosa de tomate y crema.
++ Ravioles | 250 | g | F
++ Tomate triturado | 100 | g | A
++ Crema de leche | 40 | ml | F
++ Cebolla | .2 | u | V
++ Queso rallado | 20 | g | F
+- Salsa de tomate con cebolla; crema al final. | 15
+- Ravioles hervidos. | 8
+
+## canelones-carne | Canelones de carne | horno | pastas | - | 2 | 70 | invierno | Con salsa blanca y tomate.
++ Panqueques para canelones | 3 | u | F
++ Carne picada | 120 | g | C
++ Cebolla | .3 | u | V
++ Leche | 120 | ml | F
++ Harina | 10 | g | A
++ Manteca | 10 | g | F
++ Tomate triturado | 80 | g | A
++ Queso rallado | 20 | g | F
+- Relleno: carne con cebolla. | 15
+- Salsa blanca: manteca, harina y leche. | 8
+- Armá los canelones, salsa blanca y tomate arriba. | 10
+- Horno con queso. | 20
+
+## lasana-zapallo | Lasaña de zapallo y ricota | horno | pastas | vegetariano | 2 | 70 | invierno | Capas de zapallo, ricota y salsa.
++ Placas de lasaña | 80 | g | A
++ Zapallo | 200 | g | V
++ Ricota | 80 | g | F
++ Tomate triturado | 100 | g | A
++ Mozzarella | 50 | g | F
+- Zapallo en rodajas finas cocido. | 15
+- Capas: salsa, placas, zapallo, ricota. Repetí. | 15
+- Mozzarella arriba, horno tapado y después destapado. | 35
+
+## ensalada-fideos | Ensalada fría de fideos | hornalla | pastas | vegetariano | 1 | 25 | verano | Tirabuzones con tomate, choclo y queso.
++ Fideos secos | 90 | g | A
++ Tomate | .5 | u | V
++ Choclo | .3 | u | V
++ Queso cremoso | 40 | g | F
++ Aceitunas | 3 | u | A
++ Aceite | 15 | ml | A
+- Fideos al dente, enfriá con agua fría. | 12
+- Mezclá con tomate, choclo, queso en cubos y aceitunas. | 5
+
+## arroz-primavera | Arroz primavera | hornalla | pastas | vegetariano,stacc | 1 | 25 | verano | Frío, con arvejas, zanahoria y huevo.
++ Arroz | 70 | g | A
++ Zanahoria | .3 | u | V
++ Arvejas | 30 | g | A
++ Choclo | .3 | u | V
++ Huevos | .5 | u | F
++ Mayonesa | 1 | cda | A
+- Arroz y huevo hervidos; enfriá. | 20
+- Mezclá todo. | 5
+
+## risotto-zapallo | Arroz cremoso de zapallo | hornalla | pastas | vegetariano,stacc | 1 | 35 | invierno | Tipo risotto pero sin vueltas.
++ Arroz | 80 | g | A
++ Zapallo | 150 | g | V
++ Cebolla | .25 | u | V
++ Caldo | 300 | ml | A
++ Queso rallado | 20 | g | F
++ Manteca | 10 | g | F
+- Cebolla y zapallo en cubitos. | 8
+- Arroz y caldo de a poco, revolviendo. | 20
+- Manteca y queso. | 2
+
+## arroz-verduras-casa | Arroz salteado con verduras | hornalla | pastas | vegano,vegetariano,stacc | 1 | 25 | todo | Con zanahoria, morrón, choclo y arvejas.
++ Arroz | 70 | g | A
++ Zanahoria | .3 | u | V
++ Morrón | .25 | u | V
++ Choclo | .3 | u | V
++ Arvejas | 30 | g | A
++ Aceite | 15 | ml | A
+- Arroz hervido. | 18
+- Saltá las verduras y sumá el arroz. | 8
+
+## pizza-casera | Pizza casera de muzzarella | horno | pastas | vegetariano | 2 | 90 | todo | Masa casera de molde.
++ Harina | 120 | g | A
++ Levadura | 4 | g | A
++ Tomate triturado | 60 | g | A
++ Mozzarella | 90 | g | F
++ Aceitunas | 3 | u | A
++ Orégano | 0 | | A
+- Masa: harina, levadura, sal, aceite y 75 ml de agua tibia por porción. Amasá. | 10
+- Leudar tapada. | 40
+- Estirá en la pizzera, salsa y prehorneá. | 12
+- Mozzarella y horno hasta fundir. | 10
+! Sin TACC: premezcla certificada.
+
+## pizza-jamon-morron | Pizza de jamón y morrones | horno | pastas | - | 2 | 90 | todo | La favorita de la casa.
++ Harina | 120 | g | A
++ Levadura | 4 | g | A
++ Tomate triturado | 60 | g | A
++ Mozzarella | 90 | g | F
++ Jamón cocido | 30 | g | F
++ Morrón | .25 | u | V
+- Masa y leudado como la de muzzarella. | 50
+- Prehorneá con salsa. | 12
+- Mozzarella, jamón y morrón; horno. | 10
+
+## pizza-rucula | Pizza de rúcula, tomate y jamón crudo | horno | pastas | - | 2 | 90 | verano | Se arma fuera del horno, fresca.
++ Harina | 120 | g | A
++ Levadura | 4 | g | A
++ Tomate triturado | 50 | g | A
++ Mozzarella | 80 | g | F
++ Rúcula | 30 | g | V
++ Tomate | .4 | u | V
++ Jamón crudo | 30 | g | F
+- Pizza de muzzarella. | 70
+- Al salir: rúcula, tomate en rodajas y jamón crudo. | 3
+
+## fugazzeta | Fugazzeta rellena | horno | pastas | vegetariano | 2 | 100 | invierno | Masa doble con queso adentro y cebolla arriba.
++ Harina | 150 | g | A
++ Levadura | 4 | g | A
++ Mozzarella | 120 | g | F
++ Cebolla | .7 | u | V
++ Orégano | 0 | | A
+- Masa y leudado. | 50
+- Dos discos: queso en el medio, cerrá. | 10
+- Cebolla en pluma arriba. Horno fuerte. | 25
+
+## tortillas-trigo | Tortillas de trigo caseras para tacos | plancha | pastas | vegano,vegetariano | 2 | 40 | todo | Para tacos, fajitas y wraps.
++ Harina | 80 | g | A
++ Aceite | 15 | ml | A
++ Polvo de hornear | 0 | | A
++ Sal | 0 | | A
+- Harina, sal, polvo de hornear, aceite y 50 ml de agua tibia por porción. Amasá. | 10
+- Reposá 15 minutos. | 15
+- Estirá bien finas y cociná en la plancha 30 segundos por lado. | 12
+
+## tarta-zapallo | Tarta de zapallo y queso | horno | pastas | vegetariano | 1 | 60 | invierno | Dulzona, con queso cremoso.
++ Tapas de tarta | .3 | u | A
++ Zapallo | 200 | g | V
++ Cebolla | .25 | u | V
++ Huevos | .7 | u | F
++ Queso cremoso | 40 | g | F
+- Zapallo hervido y pisado, con cebolla rehogada. | 25
+- Huevos y queso. | 3
+- Rellená y horneá. | 30
+
+## tarta-choclo | Tarta de choclo | horno | pastas | vegetariano | 1 | 55 | todo | Choclo cremoso, cebolla y queso.
++ Tapas de tarta | .3 | u | A
++ Choclo cremoso en lata | 100 | g | A
++ Cebolla | .3 | u | V
++ Huevos | .7 | u | F
++ Queso cremoso | 30 | g | F
+- Cebolla rehogada con choclo. | 10
+- Huevos y queso. | 3
+- Horneá. | 30
+
+## tarta-jamon-queso | Tarta de jamón y queso | horno | pastas | - | 1 | 45 | todo | La más simple y la que siempre sale.
++ Tapas de tarta | .3 | u | A
++ Jamón cocido | 50 | g | F
++ Queso cremoso | 50 | g | F
++ Huevos | .7 | u | F
++ Leche | 40 | ml | F
+- Jamón y queso en la tarta. | 5
+- Huevos batidos con leche por encima. | 3
+- Horneá. | 30
+
+## humitas-empanadas | Empanadas de humita | horno | pastas | vegetariano | 2 | 70 | todo | Choclo cremoso con salsa blanca y queso.
++ Tapas de empanada para horno | 4 | u | A
++ Choclo cremoso en lata | 100 | g | A
++ Cebolla | .3 | u | V
++ Leche | 50 | ml | F
++ Harina | 8 | g | A
++ Queso cremoso | 30 | g | F
+- Cebolla, harina, leche y choclo hasta espesar. Enfriá. | 25
+- Armá con un cubito de queso. | 15
+- Horneá. | 20
+
+## polenta-salsa | Polenta con salsa y queso | hornalla | pastas | vegetariano,stacc | 1 | 25 | invierno | Calentita y barata.
++ Polenta | 70 | g | A
++ Tomate triturado | 120 | g | A
++ Cebolla | .25 | u | V
++ Queso cremoso | 40 | g | F
++ Manteca | 10 | g | F
+- Salsa de tomate con cebolla. | 15
+- Polenta con manteca. | 8
+- Salsa y queso arriba. | 0
+
+## ensalada-mixta | Ensalada mixta | hornalla | ensaladas | vegano,vegetariano,stacc | 1 | 10 | verano | Lechuga, tomate y cebolla.
++ Lechuga | .25 | u | V
++ Tomate | .5 | u | V
++ Cebolla | .15 | u | V
++ Aceite y vinagre | 15 | ml | A
+- Lavá, cortá y aliñá al momento de servir. | 8
+
+## ensalada-remolacha | Ensalada de remolacha, zanahoria y huevo | hornalla | ensaladas | vegetariano,stacc | 1 | 45 | verano | Colorida y dulce.
++ Remolacha | .5 | u | V
++ Zanahoria | .5 | u | V
++ Huevos | .5 | u | F
++ Aceite y vinagre | 15 | ml | A
+- Hervi la remolacha y el huevo. | 40
+- Zanahoria rallada, remolacha en cubos y huevo. Aliñá. | 5
+
+## rusa | Ensalada rusa | hornalla | ensaladas | vegetariano,stacc | 1 | 35 | verano | Papa, zanahoria, arvejas y mayonesa.
++ Papa | 150 | g | V
++ Zanahoria | .4 | u | V
++ Arvejas | 40 | g | A
++ Mayonesa | 2 | cda | A
++ Huevos (opcional) | .5 | u | F
+- Papa y zanahoria en cubitos hervidas. | 20
+- Enfriá y mezclá con arvejas y mayonesa. | 5
+
+## ensalada-rucula | Ensalada de rúcula, tomate y queso | hornalla | ensaladas | vegetariano,stacc | 1 | 10 | verano | Fresca, para acompañar carnes.
++ Rúcula | 50 | g | V
++ Tomate | .5 | u | V
++ Queso rallado (en lascas) | 20 | g | F
++ Aceite y limón | 15 | ml | A
+- Mezclá y aliñá. | 5
+
+## ensalada-papa-huevo | Ensalada de papa y huevo | hornalla | ensaladas | vegetariano,stacc | 1 | 30 | verano | Con verdeo y mayonesa o vinagreta.
++ Papa | 200 | g | V
++ Huevos | 1 | u | F
++ Cebolla de verdeo | .1 | atado | V
++ Mayonesa | 1 | cda | A
+- Hervi papas y huevo. | 20
+- Cortá y mezclá con verdeo y mayonesa. | 5
+
+## ensalada-batata | Ensalada tibia de batata | horno | ensaladas | vegano,vegetariano,stacc | 1 | 35 | todo | Batata asada con rúcula.
++ Batata | 200 | g | V
++ Rúcula | 30 | g | V
++ Cebolla | .15 | u | V
++ Aceite | 15 | ml | A
+- Batata en cubos al horno. | 25
+- Tibia, con rúcula y cebolla. | 3
+
+## pure-papa | Puré de papa | hornalla | ensaladas | vegetariano,stacc | 1 | 30 | invierno | Cremoso, con manteca y leche.
++ Papa | 250 | g | V
++ Leche | 50 | ml | F
++ Manteca | 10 | g | F
++ Nuez moscada | 0 | | A
+- Hervi las papas. | 20
+- Pisalas con manteca y leche caliente. | 5
+
+## pure-zapallo | Puré de zapallo | hornalla | ensaladas | vegetariano,stacc | 1 | 25 | invierno | Dulce y liviano.
++ Zapallo | 300 | g | V
++ Manteca | 10 | g | F
+- Hervi o cociná al vapor. | 18
+- Pisá con manteca y sal. | 3
+
+## pure-mixto | Puré mixto de papa y batata | hornalla | ensaladas | vegetariano,stacc | 1 | 30 | invierno | Lo mejor de los dos.
++ Papa | 150 | g | V
++ Batata | 150 | g | V
++ Manteca | 10 | g | F
++ Leche | 30 | ml | F
+- Hervi todo junto. | 20
+- Pisá con manteca y leche. | 5
+
+## papas-horno | Papas al horno | horno | ensaladas | vegano,vegetariano,stacc | 1 | 45 | todo | Doradas, con romero.
++ Papa | 250 | g | V
++ Aceite | 15 | ml | A
++ Romero y pimentón | 0 | | A
+- Papas en gajos con aceite, sal y romero. | 5
+- Horno 220 °C, dando vuelta a mitad. | 40
+
+## papas-fritas | Papas fritas caseras | hornalla | ensaladas | vegano,vegetariano,stacc | 1 | 30 | todo | Crocantes de verdad.
++ Papa | 250 | g | V
++ Aceite | 100 | ml | A
+- Bastones, lavados y bien secos. | 10
+- Primera fritura a fuego medio; retirá. | 8
+- Segunda fritura a fuego fuerte hasta dorar. | 4
+
+## batatas-horno | Batatas al horno | horno | ensaladas | vegano,vegetariano,stacc | 1 | 45 | invierno | Caramelizadas solas.
++ Batata | 250 | g | V
++ Aceite | 10 | ml | A
+- Batatas en rodajas gruesas, aceite y sal. | 5
+- Horno 200 °C. | 40
+
+## zanahorias-glaseadas | Zanahorias glaseadas | hornalla | ensaladas | vegetariano,stacc | 1 | 20 | todo | Con manteca y miel.
++ Zanahoria | 1 | u | V
++ Manteca | 10 | g | F
++ Miel | 1 | cdta | A
+- Zanahorias en bastones con un poco de agua, tapadas. | 10
+- Manteca y miel hasta glasear. | 5
+
+## zapallo-horno | Zapallo al horno con queso | horno | ensaladas | vegetariano,stacc | 1 | 40 | invierno | Gajos de anco gratinados.
++ Zapallo (anco) | 300 | g | V
++ Queso cremoso | 30 | g | F
++ Aceite | 10 | ml | A
+- Gajos con aceite y sal al horno. | 30
+- Queso arriba y gratiná. | 5
+
+## remolachas-asadas | Remolachas asadas con rúcula | horno | ensaladas | vegano,vegetariano,stacc | 1 | 60 | todo | Dulces y terrosas.
++ Remolacha | 1 | u | V
++ Rúcula | 30 | g | V
++ Aceite y vinagre | 15 | ml | A
+- Envolvé las remolachas en papel aluminio y horneá. | 55
+- Pelalas, cortalas y serví sobre rúcula. | 5
+
+## bunuelos-zapallo | Buñuelos de zapallo | hornalla | ensaladas | vegetariano | 1 | 30 | invierno | Dulces o salados, para acompañar.
++ Zapallo | 150 | g | V
++ Harina | 40 | g | A
++ Huevos | .5 | u | F
++ Aceite | 80 | ml | A
+- Zapallo hervido y pisado con huevo y harina. | 15
+- Freí de a cucharadas. | 10
+
+## tomates-gratinados | Tomates gratinados | horno | ensaladas | vegetariano | 1 | 25 | verano | Con pan rallado, ajo y queso.
++ Tomate | 1 | u | V
++ Pan rallado | 10 | g | Pa
++ Queso rallado | 10 | g | F
++ Ajo | 1 | dte | V
+- Tomates partidos, cubiertos con pan rallado, ajo y queso. | 5
+- Horno fuerte. | 15
+
+## choclos-manteca | Choclos con manteca | hornalla | ensaladas | vegetariano,stacc | 1 | 20 | verano | Hervidos o dorados en la plancha.
++ Choclo | 1 | u | V
++ Manteca | 10 | g | F
+- Hervi los choclos. | 12
+- Manteca y sal (o dorálos en la plancha). | 3
+
+## p-ensalada-frutas | Ensalada de frutas | hornalla | postre | vegano,vegetariano,stacc | 1 | 15 | verano | Con jugo de naranja.
++ Banana | .5 | u | V
++ Manzana | .5 | u | V
++ Naranja | 1 | u | V
++ Durazno | .5 | u | V
++ Frutillas | 50 | g | V
+- Cortá todo en cubos y mezclá con el jugo de naranja. | 12
+- Heladera hasta servir. | 0
+
+## p-banana-ddl | Banana con dulce de leche | hornalla | postre | vegetariano,stacc | 1 | 3 | todo | El postre de 3 minutos.
++ Banana | 1 | u | V
++ Dulce de leche | 30 | g | F
+- Banana en rodajas con dulce de leche. | 2
+
+## p-manzanas-asadas | Manzanas asadas | horno | postre | vegetariano,stacc | 1 | 40 | invierno | Con azúcar, canela y manteca.
++ Manzana | 1 | u | V
++ Azúcar | 15 | g | A
++ Manteca | 5 | g | F
++ Canela | 0 | | A
+- Sacá el centro, rellená con azúcar, canela y manteca. | 5
+- Horno 180 °C hasta que estén tiernas. | 35
+
+## p-peras-almibar | Peras en almíbar con canela | hornalla | postre | vegano,vegetariano,stacc | 1 | 30 | invierno | Calientes o frías.
++ Pera | 1 | u | V
++ Azúcar | 30 | g | A
++ Canela | 0 | | A
+- Peras peladas en agua con azúcar y canela. | 25
+- Reducí el almíbar. | 5
+
+## p-duraznos-crema | Duraznos con crema | hornalla | postre | vegetariano,stacc | 1 | 10 | verano | Frescos o en almíbar.
++ Durazno | 1 | u | V
++ Crema de leche | 40 | ml | F
++ Azúcar | 10 | g | A
+- Batí la crema con azúcar. | 5
+- Duraznos en gajos con la crema. | 2
+
+## p-frutillas-crema | Frutillas con crema | hornalla | postre | vegetariano,stacc | 1 | 10 | verano | Un clásico de diciembre.
++ Frutillas | 150 | g | V
++ Crema de leche | 40 | ml | F
++ Azúcar | 10 | g | A
+- Frutillas cortadas con un poco de azúcar. | 5
+- Crema batida arriba. | 3
+
+## p-helado-banana | Helado de banana casero | hornalla | postre | vegano,vegetariano,stacc | 1 | 10 | verano | Una sola fruta, congelada y procesada.
++ Banana | 1.5 | u | V
++ Cacao (opcional) | 0 | | A
+- Congelá las bananas en rodajas (desde la noche anterior). | 0
+- Procesalas hasta que queden cremosas. | 5
+
+## p-brochetas-fruta | Brochetas de fruta con chocolate | plancha | postre | vegetariano | 1 | 15 | verano | Para que los chicos armen.
++ Frutillas | 50 | g | V
++ Banana | .5 | u | V
++ Ananá | .1 | u | V
++ Chocolate | 20 | g | A
++ Palitos de brochette | 2 | u | A
+- Armá las brochetas. | 8
+- Chocolate derretido por encima. | 4
+
+## p-compota | Compota de manzana | hornalla | postre | vegano,vegetariano,stacc | 1 | 25 | invierno | Tibia, con canela.
++ Manzana | 1 | u | V
++ Azúcar | 15 | g | A
++ Canela | 0 | | A
+- Manzana en cubos con poca agua, azúcar y canela. Tapá. | 20
+
+## p-crumble | Crumble de manzana | horno | postre | vegetariano | 2 | 45 | invierno | Manzanas con costra crocante de avena.
++ Manzana | 1 | u | V
++ Harina | 25 | g | A
++ Avena | 15 | g | A
++ Manteca | 20 | g | F
++ Azúcar | 25 | g | A
+- Manzanas en cubos con canela en una fuente. | 8
+- Arenado de harina, avena, manteca fría y azúcar por encima. | 7
+- Horno 180 °C hasta dorar. | 30
+
+## p-banana-split | Banana split casera | hornalla | postre | vegetariano | 1 | 10 | verano | Con helado y dulce de leche.
++ Banana | 1 | u | V
++ Helado | 100 | g | F
++ Dulce de leche | 20 | g | F
+- Banana abierta al medio, helado y dulce de leche. | 5
+
+## p-gelatina | Gelatina con frutas | hornalla | postre | vegetariano,stacc | 1 | 15 | verano | Hacela de mañana para la noche.
++ Gelatina en polvo | .25 | u | A
++ Durazno | .5 | u | V
++ Manzana | .3 | u | V
+- Prepará la gelatina según el paquete. | 5
+- Sumá las frutas en cubos y llevá a la heladera. | 5
+
+## p-panqueques-manzana | Panqueques con manzana caramelizada | plancha | postre | vegetariano | 2 | 35 | invierno | Manzana con manteca y azúcar.
++ Harina | 40 | g | A
++ Leche | 80 | ml | F
++ Huevos | .5 | u | F
++ Manzana | .5 | u | V
++ Manteca | 10 | g | F
++ Azúcar | 15 | g | A
+- Licuá harina, leche y huevo; hacé los panqueques. | 15
+- Manzana en láminas con manteca y azúcar. | 8
+- Rellená y doblá. | 3
+
+## p-sandia-menta | Sandía con menta y limón | hornalla | postre | vegano,vegetariano,stacc | 1 | 5 | verano | Refrescante.
++ Sandía | .15 | u | V
++ Limón | .25 | u | V
++ Menta | 0 | | V
+- Cubos de sandía con limón y menta picada. Bien fría. | 5
+
+## p-budin-banana | Budín de banana | horno | postre | vegetariano | 2 | 60 | todo | Aprovechá las bananas maduras.
++ Banana | 1 | u | V
++ Harina leudante | 50 | g | A
++ Huevos | .5 | u | F
++ Azúcar | 25 | g | A
++ Manteca | 15 | g | F
+- Pisá las bananas; sumá huevo, azúcar y manteca derretida. | 8
+- Harina leudante. Molde enmantecado. | 5
+- Horno 180 °C. | 45
+
+
+</script>
+<script>
+{
+const SEC={C:['Carnicería','carnicería'],P:['Pescadería','pescadería'],V:['Verdulería','verdulería'],F:['Fiambrería y lácteos','fiambrería'],Pa:['Panadería','panadería'],A:['Almacén','almacén'],B:['Bebidas','vinoteca']};
+const SO=['C','P','V','F','Pa','A','B'];
+const MET={hornalla:'Hornalla',horno:'Horno',plancha:'Plancheta'};
+const TEMP={verano:'Verano',invierno:'Invierno',todo:'Todo el año'};
+const CATS={vacuna:'Carne de vaca',pollo:'Pollo',pescado:'Pescado (solo para mí)',huevos:'Huevos y legumbres',pastas:'Pastas, arroces y masas',ensaladas:'Ensaladas y guarniciones'};
+const CATX=Object.assign({},CATS,{postre:'Postres de fruta'});
+const DIET={stacc:'Sin TACC',vegetariano:'Vegetariana',vegano:'Vegana'};
+const DIF=['','Simple','Media'];
+const UL={g:'g',ml:'ml',u:'u',dte:'dientes',atado:'atado',cda:'cda',cdta:'cdta',feta:'fetas'};
+const FH=1,FM=.72,FN=.43;
+const PANTRY=['aceite','sal','agua','aceite y vinagre','aceite y limon'];
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const ik=n=>norm(String(n).split('(')[0]);
+const isPantry=([n,q])=>!q||PANTRY.includes(ik(n));
+const isOpt=([n])=>/opcional/i.test(n);
+
+/* ---------- recetas (texto) ---------- */
+const BASE=[];
+(function(){let r=null;
+ document.getElementById('datos').textContent.split('\n').forEach(l=>{l=l.trim();if(!l)return;const k=l.slice(0,2),v=l.slice(2).trim(),f=v.split('|').map(x=>x.trim());
+  if(k==='##'){const h=l.slice(3).split('|').map(x=>x.trim());r={id:h[0],n:h[1],t:h[2],c:h[3],d:h[4]==='-'?[]:h[4].split(','),f:+h[5],m:+h[6],s:h[7],desc:h[8]||'',i:[],p:[],tip:''};BASE.push(r);return}
+  if(!r)return;
+  if(k==='+ ')r.i.push([f[0],parseFloat(f[1])||0,f[2]||'',f[3]||'A']);
+  else if(k==='- ')r.p.push([f[0],parseFloat(f[1])||0]);
+  else if(k==='! ')r.tip=v;});
+})();
+
+/* ---------- estado local ---------- */
+const KEY='comida-casera-v1';
+let S={fav:{},notas:{},videos:{},propias:[],com:{h:2,m:1,n:1},comPez:{h:1,m:0,n:0},menu:[],tengo:{},hel:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let F={q:'',t:'',s:'',c:'',d:'',f:0,max:0,fav:false,ya:false};
+let V={tab:'recetas',rec:null,back:'recetas'},geo=null,timers={},HQ='',QM='hel',EDIT=null;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const allR=()=>BASE.concat(S.propias||[]);
+const recetas=()=>allR().filter(r=>r.c!=='postre');
+const postres=()=>allR().filter(r=>r.c==='postre');
+const get=id=>allR().find(r=>r.id===id);
+const facOf=c=>c.h*FH+c.m*FM+c.n*FN;
+const comFor=r=>r&&r.c==='pescado'?S.comPez:S.com;
+const nf=(x,d=1)=>x.toLocaleString('es-AR',{maximumFractionDigits:d});
+const helN=()=>Object.keys(S.hel).length;
+const missing=r=>r.i.filter(x=>!isPantry(x)&&!isOpt(x)&&!S.hel[ik(x[0])]);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1900)}
+function qty(q,u,shop){
+ if(!u||!q)return 'a gusto';
+ if(u==='g'||u==='ml'){let v=q<100?Math.ceil(q/5)*5:Math.ceil(q/10)*10;if(shop&&v>300)v=Math.ceil(v/50)*50;
+  if(v>=1000)return nf(v/1000,2)+(u==='g'?' kg':' L');return nf(v,0)+' '+u}
+ if(u==='cda'||u==='cdta'){const v=Math.max(.5,Math.round(q*2)/2);return nf(v)+' '+u}
+ const v=shop?Math.max(1,Math.ceil(q-0.05)):Math.max(.5,Math.ceil(q*2)/2);
+ return nf(v)+' '+(u==='dte'?(v===1?'diente':'dientes'):u==='u'?(v===1?'unidad':'unidades'):u==='atado'?(v===1?'atado':'atados'):UL[u]||u);
+}
+const ico=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="${on?'#f2b632':'none'}" stroke="${on?'#f2b632':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const mapUrl=sec=>{const q=encodeURIComponent(SEC[sec][1]+(geo?'':' cerca de mí'));return 'https://www.google.com/maps/search/'+q+(geo?`/@${geo[0]},${geo[1]},15z`:'')};
+const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+
+/* ---------- pestañas ---------- */
+function tabs(){
+ const t=[['recetas','Recetas'],['heladera','Mi heladera'],['menu','Mi menú y compras'],['postres','Postres de fruta'],['consejos','Consejos'],['mias','Mis recetas y archivo']];
+ const cur=V.tab==='receta'?V.back:V.tab;
+ $('#tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" class="${cur===k?'on':''}">${l}${k==='menu'&&S.menu.length?`<span class="badge">${S.menu.length}</span>`:''}${k==='heladera'&&helN()?`<span class="badge" style="background:var(--verde)">${helN()}</span>`:''}</button>`).join('');
+}
+function go(tab,rec){if(tab==='receta')V.back=V.tab==='receta'?V.back:V.tab;V.tab=tab;V.rec=rec||null;stopCook();render();window.scrollTo({top:tab==='receta'?document.querySelector('nav').offsetTop:0})}
+
+/* ---------- comensales ---------- */
+function comHtml(kind){
+ const c=kind==='pez'?S.comPez:S.com,L=[['h','Hombres'],['m','Mujeres'],['n','Niños']];
+ return `<div class="com">${L.map(([k,l])=>`<div class="stp"><span>${l}</span><div><button data-com="${k}" data-kind="${kind}" data-d="-1" aria-label="Menos ${l}">−</button><b>${c[k]}</b><button data-com="${k}" data-kind="${kind}" data-d="1" aria-label="Más ${l}">+</button></div></div>`).join('')}</div>
+ <p class="note">${kind==='pez'?'El pescado viene para vos solo. Sumá comensales si invitás a alguien. ':''}Base: 1 porción de hombre; mujer 0,72 y niño 0,43. Equivale a ${nf(facOf(c))} porciones.</p>`;
+}
+
+/* ---------- tarjetas ---------- */
+function filtered(list){
+ const q=norm(F.q),h=helN();
+ return list.filter(r=>(!F.t||r.t===F.t)&&(!F.s||r.s===F.s||r.s==='todo')&&(!F.c||r.c===F.c)&&(!F.d||(r.d||[]).includes(F.d))&&(!F.f||r.f===F.f)&&(!F.max||r.m<=F.max)&&(!F.fav||S.fav[r.id])
+  &&(!F.ya||(h&&!missing(r).length))&&(!q||norm(r.n+' '+r.desc+' '+r.i.map(x=>x[0]).join(' ')).includes(q)));
+}
+function helTag(r){if(!helN())return '';const m=missing(r).length;return m?`<span class="tag no">Te falta${m>1?'n':''} ${m}</span>`:'<span class="tag ok">Tenés todo</span>'}
+function card(r){
+ return `<div class="card"><button class="star" data-fav="${esc(r.id)}" aria-label="Favorito">${ico(S.fav[r.id])}</button>
+ <a href="#" data-open="${esc(r.id)}"><h3>${esc(r.n)}</h3><div class="k">${esc(CATX[r.c]||'')} · ${r.m} min · ${DIF[r.f]||''}</div>
+ <div class="muted" style="font-size:15px">${esc(r.desc||'')}</div>
+ <div class="tags"><span class="tag m">${MET[r.t]||''}</span>${r.s==='verano'?'<span class="tag su">Verano</span>':r.s==='invierno'?'<span class="tag wi">Invierno</span>':''}${r.c==='pescado'?'<span class="tag me">Solo para mí</span>':''}${(r.d||[]).map(x=>`<span class="tag g">${DIET[x]}</span>`).join('')}${r.own?'<span class="tag">Propia</span>':''}${helTag(r)}</div></a></div>`;
+}
+const ch=(k,v,l)=>`<button class="chip ${F[k]===v?'on':''}" data-f="${k}" data-v="${v}">${l}</button>`;
+function filtHtml(withCats){
+ return `<div class="filt">
+ <div class="w"><label for="q">Buscar plato o ingrediente</label><input id="q" type="search" value="${esc(F.q)}" placeholder="milanesa, zapallo, atún…"></div>
+ <div><label for="dif">Dificultad</label><select id="dif"><option value="0">Todas</option>${[1,2].map(x=>`<option value="${x}" ${F.f===x?'selected':''}>${DIF[x]}</option>`).join('')}</select></div>
+ <div><label for="max">Tiempo</label><select id="max"><option value="0">Cualquiera</option>${[20,30,45,60].map(x=>`<option value="${x}" ${F.max===x?'selected':''}>Hasta ${x} min</option>`).join('')}</select></div>
+ <div><label>&nbsp;</label><button class="btn t" id="queCocino" style="width:100%">¿Qué cocino hoy?</button></div></div>
+ <div class="chips">${ch('t','','Todo')}${Object.entries(MET).map(([k,l])=>ch('t',k,l)).join('')}${ch('s','verano','Fresco de verano')}${ch('s','invierno','Calórico de invierno')}${ch('d','stacc','Sin TACC')}${ch('d','vegetariano','Vegetariana')}<button class="chip ${F.fav?'on':''}" id="ffav">Favoritas</button>${helN()?`<button class="chip h ${F.ya?'on':''}" id="fya">Lo puedo hacer ya</button>`:''}</div>
+ ${withCats?`<div class="chips">${ch('c','','Todas')}${Object.entries(CATS).map(([k,l])=>ch('c',k,l)).join('')}</div>`:''}`;
+}
+function vRecetas(){
+ const L=filtered(recetas());
+ return filtHtml(true)+`<div class="muted">${L.length} receta${L.length===1?'':'s'}${helN()?` · con ${helN()} cosas en tu heladera`:' · cargá tu heladera para ver qué podés hacer ya'}</div>
+ ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:`<div class="empty">No hay recetas con esos filtros. Probá sacar alguno.</div>`}
+ <p class="note">Sin TACC: solo si usás productos certificados con el logo oficial.</p>`;
+}
+function vPostres(){
+ const L=filtered(postres());
+ return `<h2 style="font-size:30px;margin-bottom:6px">Postres de fruta</h2><p class="muted" style="margin-top:0">Simples, con fruta de estación.</p>
+ <div class="chips">${ch('s','','Todos')}${ch('s','verano','De verano')}${ch('s','invierno','De invierno')}</div>
+ ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:'<div class="empty">No hay postres con ese filtro.</div>'}`;
+}
+
+/* ---------- heladera ---------- */
+function helItems(){
+ const M={};allR().forEach(r=>r.i.forEach(x=>{if(isPantry(x))return;const k=ik(x[0]);if(!M[k])M[k]={k,n:String(x[0]).split('(')[0].trim(),s:x[3]||'A'}}));
+ return Object.values(M).sort((a,b)=>a.n.localeCompare(b.n,'es'));
+}
+function vHeladera(){
+ const it=helItems(),q=norm(HQ),L=q?it.filter(x=>x.k.includes(q)):it;
+ return `<div class="hel"><h2 style="font-size:30px">Mi heladera y alacena</h2>
+ <p class="muted">Tocá lo que tenés en casa. Queda guardado en este celular hasta que lo cambies. Con esto, “¿Qué cocino hoy?” te dice qué podés hacer ya y en la lista de compras aparece tildado lo que ya tenés. Aceite y sal se dan por descontados.</p>
+ <div class="row"><input id="hq" type="search" value="${esc(HQ)}" placeholder="Buscar ingrediente…" style="flex:1;min-width:200px"><button class="btn t" id="queCocino">¿Qué cocino hoy?</button><button class="btn s" id="helClr">Vaciar</button></div>
+ <p class="note"><b>${helN()}</b> cosas marcadas.</p>
+ ${SO.filter(s=>L.some(x=>x.s===s)).map(s=>`<h3>${SEC[s][0]}</h3><div class="chips wrapc">${L.filter(x=>x.s===s).map(x=>`<button class="chip h ${S.hel[x.k]?'on':''}" data-hel="${esc(x.k)}">${esc(x.n)}</button>`).join('')}</div>`).join('')}
+ ${L.length?'':'<div class="empty">No encontré ese ingrediente.</div>'}</div>`;
+}
+
+/* ---------- qué cocino hoy ---------- */
+function queCocino(){
+ const L=filtered(recetas()).filter(r=>!F.ya||true);
+ let body='';
+ if(QM==='hel'){
+  if(!helN())body=`<div class="empty"><p>Tu heladera está vacía en la app. Marcá lo que tenés y te digo qué podés cocinar.</p><button class="btn" data-tab="heladera" data-close>Cargar mi heladera</button></div>`;
+  else{
+   const sc=L.map(r=>[r,missing(r)]).sort((a,b)=>a[1].length-b[1].length||Math.random()-.5);
+   const ya=sc.filter(x=>!x[1].length),casi=sc.filter(x=>x[1].length>0&&x[1].length<=2);
+   const sug=([r,m])=>`<div class="sug"><h3>${esc(r.n)}</h3><p class="muted">${MET[r.t]} · ${r.m} min${m.length?` · <b style="color:var(--tomate)">Te falta: ${m.map(x=>esc(x[0].split('(')[0].trim().toLowerCase())).join(', ')}</b>`:' · <b style="color:var(--verde)">Tenés todo</b>'}</p>
+    <div class="row"><button class="btn" data-open="${esc(r.id)}">Ver receta</button>${m.length?`<button class="btn s" data-buy="${esc(r.id)}">Comprar lo que falta</button>`:''}</div></div>`;
+   body=(ya.length?`<h3 style="margin:4px 0 10px">Lo podés hacer ya (${ya.length})</h3>${ya.slice(0,5).map(sug).join('')}`:'<p class="muted">Con lo que marcaste no alcanza para ninguna receta completa.</p>')
+    +(casi.length?`<h3 style="margin:14px 0 10px">Te falta poco</h3>${casi.slice(0,5).map(sug).join('')}`:'')
+    +`<div class="row" style="margin-top:6px"><button class="btn s" id="qcOtra">Mezclar de nuevo</button></div>`;
+  }
+ }else{
+  if(!L.length)body='<div class="empty">No hay recetas con los filtros que elegiste.</div>';
+  else{const r=L[Math.floor(Math.random()*L.length)],n=r.i.filter(x=>!isPantry(x)).length;
+   body=`<div class="ru" id="ru">${esc(r.n)}</div><p class="muted" style="text-align:center;margin-top:0">${MET[r.t]} · ${r.m} min · ${n} ingredientes para comprar</p>
+   <div class="row" style="justify-content:center"><button class="btn" data-open="${esc(r.id)}">Ver receta</button><button class="btn v" data-buy="${esc(r.id)}">Sumar a la lista de compras</button><button class="btn s" id="qcOtra">Otra</button></div>`}
+ }
+ modal(`<h2>¿Qué cocino hoy?</h2><div class="seg"><button data-qm="hel" class="${QM==='hel'?'on':''}">Con mi heladera</button><button data-qm="sin" class="${QM==='sin'?'on':''}">Sin heladera (compro todo)</button></div>
+ <p class="note" style="margin-top:-4px">Respeta los filtros que tengas puestos (verano, invierno, hornalla…).</p>${body}<div class="row" style="margin-top:10px"><button class="btn s" data-close>Cerrar</button></div>`);
+}
+
+/* ---------- detalle ---------- */
+function shopFor(ids){
+ const M={};
+ ids.forEach(id=>{const r=get(id);if(!r)return;const k=facOf(comFor(r));r.i.forEach(([n,q,u,s])=>{if(isPantry([n,q])&&!q)return;const key=ik(n)+'|'+(u||'');if(!M[key])M[key]={n:String(n).split('(')[0].trim(),q:0,u,s:s||'A',key,h:ik(n)};M[key].q+=(q||0)*k})});
+ return Object.values(M);
+}
+const has=x=>!!(S.tengo[x.key]||S.hel[x.h]);
+function shopHtml(items,check){
+ return SO.filter(s=>items.some(x=>x.s===s)).map(s=>`<h3><span>${SEC[s][0]}</span><a href="${mapUrl(s)}" target="_blank" rel="noopener">Dónde comprar</a></h3>`+
+  items.filter(x=>x.s===s).map(x=>check?`<label class="${has(x)?'ok':''}"><input type="checkbox" data-tengo="${esc(x.key)}" ${has(x)?'checked':''} ${S.hel[x.h]?'disabled':''}><span>${esc(x.n)}${S.hel[x.h]?'<em>en tu heladera</em>':''}</span><b>${qty(x.q,x.u,1)}</b></label>`:`<label class="${S.hel[x.h]?'ok':''}"><span>${esc(x.n)}${S.hel[x.h]?'<em>en tu heladera</em>':''}</span><b>${qty(x.q,x.u,1)}</b></label>`).join('')).join('');
+}
+function shopText(items,title){
+ const L=items.filter(x=>!has(x));
+ return title+'\n'+SO.filter(s=>L.some(x=>x.s===s)).map(s=>'\n'+SEC[s][0].toUpperCase()+'\n'+L.filter(x=>x.s===s).map(x=>'- '+x.n+': '+qty(x.q,x.u,1)).join('\n')).join('\n');
+}
+function vReceta(){
+ const r=get(V.rec);if(!r)return '<div class="empty">Esa receta no existe.</div>';
+ const c=comFor(r),k=facOf(c),vid=S.videos[r.id]||r.video,yid=ytId(vid),inMenu=S.menu.includes(r.id),hn=helN();
+ return `<button class="btn s" data-back>← Volver</button>
+ <div class="det"><div>
+  <div class="box"><div class="tags" style="margin:0 0 10px"><span class="tag m">${MET[r.t]||''}</span>${r.s==='verano'?'<span class="tag su">Verano</span>':r.s==='invierno'?'<span class="tag wi">Invierno</span>':''}${r.c==='pescado'?'<span class="tag me">Solo para mí</span>':''}${(r.d||[]).map(x=>`<span class="tag g">${DIET[x]}</span>`).join('')}${helTag(r)}</div>
+   <h1>${esc(r.n)}</h1><p class="muted">${esc(CATX[r.c]||'')} · ${r.m} min · ${DIF[r.f]||''}</p><p>${esc(r.desc||'')}</p>
+   <div class="row"><button class="btn" data-cook="${esc(r.id)}">Modo cocina</button><button class="btn ${inMenu?'s':'v'}" data-menu="${esc(r.id)}">${inMenu?'Quitar del menú':'Sumar al menú'}</button><button class="star" style="position:static" data-fav="${esc(r.id)}" aria-label="Favorito">${ico(S.fav[r.id])}</button></div></div>
+  <div class="box"><h2>${r.c==='pescado'?'¿Para cuántos es el pescado?':'¿Cuántos son?'}</h2>${comHtml(r.c==='pescado'?'pez':'gen')}</div>
+  <div class="box"><h2>Ingredientes</h2><ul class="ing">${r.i.map(x=>{const fl=hn&&!isPantry(x)&&!isOpt(x)&&!S.hel[ik(x[0])];return `<li class="${fl?'falta':''}"><span>${esc(x[0])}${fl?' · falta':''}</span><b>${qty((x[1]||0)*k,x[2])}</b></li>`}).join('')}</ul>
+   <div class="row" style="margin-top:14px"><button class="btn s" data-shop1="${esc(r.id)}">Lista de compras</button></div></div>
+ </div><div>
+  <div class="box"><h2>Paso a paso</h2><ol class="steps">${r.p.map(([t,mm],j)=>`<li>${esc(t)}${mm?`<br><button class="tm" data-tm="${j}" data-min="${mm}">Temporizador ${mm} min</button>`:''}</li>`).join('')}</ol>${r.tip?`<p><b>Tip:</b> ${esc(r.tip)}</p>`:''}</div>
+  <div class="box"><h2>Video</h2>${yid&&!framed?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${yid}" allowfullscreen title="Video de la receta"></iframe></div>`:''}
+   ${yid&&framed?`<p><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">Ver tu video guardado en YouTube</a></p>`:''}
+   <p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.n+' receta casera')}" target="_blank" rel="noopener">Buscar videos de esta receta en YouTube</a></p>
+   <label for="vurl">¿Encontraste uno que te gusta? Pegá el link y queda guardado</label><div class="row"><input id="vurl" type="url" value="${esc(S.videos[r.id]||'')}" placeholder="https://youtube.com/…" style="flex:1"><button class="btn s" data-vsave="${esc(r.id)}">Guardar</button></div></div>
+  <div class="box"><h2>Mis notas</h2><textarea id="nota" data-nota="${esc(r.id)}" placeholder="Ej.: a Joaqui le gusta sin cebolla">${esc(S.notas[r.id]||'')}</textarea><p class="note">Se guardan solas en este dispositivo.</p></div>
+ </div></div>`;
+}
+
+/* ---------- menú ---------- */
+function vMenu(){
+ const ids=S.menu.filter(get),items=shopFor(ids),pez=ids.some(id=>get(id).c==='pescado');
+ if(!ids.length)return `<div class="empty"><h2 style="color:var(--ink)">Tu menú está vacío</h2><p>Entrá a una receta y tocá “Sumar al menú”, o usá “¿Qué cocino hoy?”. Podés juntar las comidas de la semana y sale una sola lista.</p><button class="btn" data-tab="recetas">Ver recetas</button></div>`;
+ return `<div class="cols"><div>
+ <div class="box"><h2>El menú</h2><ul class="ing">${ids.map(id=>{const r=get(id);return `<li><a href="#" data-open="${esc(id)}">${esc(r.n)}</a><button class="btn s" data-menu="${esc(id)}" style="min-height:36px;padding:6px 12px">Quitar</button></li>`}).join('')}</ul>
+ <div class="row" style="margin-top:12px"><button class="btn s" id="menuClr">Vaciar menú</button></div></div>
+ <div class="box"><h2>¿Cuántos son?</h2>${comHtml('gen')}</div>
+ ${pez?`<div class="box"><h2>¿Para cuántos es el pescado?</h2>${comHtml('pez')}</div>`:''}
+ </div><div><div class="box shop"><h2>Lista de compras</h2>
+  <div class="row"><button class="btn" id="copyList">Copiar lista</button><a class="btn v" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shopText(items,'Compras'))}">Mandar por WhatsApp</a><button class="btn s" id="geo">Usar mi ubicación</button><button class="btn s" id="clrT">Destildar todo</button></div>
+  <p class="note">Lo que está en tu heladera ya aparece tildado. Tildá lo que vas comprando: lo tildado no sale en la lista que copiás o mandás.${geo?' Ubicación activada.':''}</p>
+  ${shopHtml(items,true)}</div></div></div>`;
+}
+
+/* ---------- consejos ---------- */
+function vConsejos(){
+ return `<div class="guide">
+ <h2>Temperaturas seguras (centro de la pieza)</h2><table class="stack"><thead><tr><th>Comida</th><th>Mínimo</th></tr></thead><tbody>
+ <tr><td>Pollo</td><td>74 °C, sin partes rosadas</td></tr><tr><td>Carne picada, hamburguesas y albóndigas</td><td>71 °C, sin partes rosadas</td></tr><tr><td>Bifes y cortes enteros de vaca</td><td>63 °C para cocido; jugoso es decisión de cada uno</td></tr><tr><td>Pescado</td><td>63 °C o hasta que se separe en lascas</td></tr><tr><td>Huevos</td><td>Hasta que la clara esté firme</td></tr></tbody></table>
+ <h2>Sobras y heladera</h2><table class="stack"><thead><tr><th>Qué</th><th>Cómo</th></tr></thead><tbody>
+ <tr><td>Comida cocida</td><td>A la heladera dentro de las 2 horas, en recipiente cerrado. Consumir en 3 a 4 días.</td></tr>
+ <tr><td>Freezer</td><td>Guisos, salsas, milanesas crudas empanadas y albóndigas se congelan muy bien hasta 3 meses.</td></tr>
+ <tr><td>Descongelar</td><td>En la heladera, de un día para el otro. Nunca a temperatura ambiente.</td></tr>
+ <tr><td>Recalentar</td><td>Hasta que humee en el centro. Recalentá una sola vez.</td></tr></tbody></table>
+ <h2>Sustitutos de emergencia</h2><table class="stack"><thead><tr><th>Si no tenés</th><th>Usá</th></tr></thead><tbody>
+ <tr><td>Pan rallado</td><td>Galletitas de agua molidas, avena o rebozador</td></tr><tr><td>Crema de leche</td><td>Queso crema con un poco de leche</td></tr>
+ <tr><td>Caldo</td><td>Agua con la cáscara y puntas de las verduras hervidas 15 minutos</td></tr><tr><td>Huevo para empanar</td><td>Mostaza o mayonesa diluida en un poco de leche</td></tr>
+ <tr><td>Tomate triturado</td><td>Tomates frescos rallados con una cucharada de extracto</td></tr><tr><td>Tapas de tarta</td><td>Dos tapas de empanada grandes o masa casera: harina, manteca, agua y sal</td></tr></tbody></table>
+ <h2>Sin TACC</h2><p>Usá solo productos con el logo oficial “Sin TACC”: pan rallado, fideos, caldos, condimentos, fiambres y salsas suelen tener gluten oculto. Si cocinás para alguien celíaco, limpiá bien la mesada y usá utensilios aparte.</p>
+ </div>`;
+}
+
+/* ---------- mis recetas ---------- */
+function vMias(){
+ const P=S.propias||[];
+ return `<div class="cols"><div>
+ <div class="box"><h2>Tu archivo</h2><p>Todo lo que agregás (recetas propias, heladera, favoritas, notas, videos y menú) se guarda <b>solo en este dispositivo</b>. Para tener copia o pasarlo a otro celular, exportalo como archivo .json.</p>
+ <div class="row"><button class="btn" id="exp">Exportar (.json)</button><label class="btn s" style="margin:0;font-size:16px">Importar .json<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn s" id="pasteImp">Pegar JSON</button></div>
+ <p class="note">Al importar se suman las recetas y notas del archivo a las tuyas; no se borra nada.</p></div>
+ <div class="box"><h2>Tus recetas (${P.length})</h2>${P.length?`<ul class="ing">${P.map(r=>`<li><a href="#" data-open="${esc(r.id)}">${esc(r.n)}</a><span class="row" style="gap:6px"><button class="btn s" data-edit="${esc(r.id)}" style="min-height:36px;padding:6px 12px">Editar</button><button class="btn s" data-del="${esc(r.id)}" style="min-height:36px;padding:6px 12px">Borrar</button></span></li>`).join('')}</ul>`:'<p class="muted">Todavía no cargaste ninguna.</p>'}</div>
+ </div><div><div class="box">${formHtml()}</div></div></div>`;
+}
+function formHtml(){
+ const r=EDIT?get(EDIT):null,per=r?.per||4;
+ const ingT=r?r.i.map(([n,q,u])=>(q?nf(q*per,2).replace(/\./g,'')+' '+(u||'')+' ':'')+n).join('\n'):'';
+ const pT=r?r.p.map(([t,m])=>t+(m?` (${m} min)`:'')).join('\n'):'';
+ const sel=(id,obj,v)=>`<select id="${id}">${Object.entries(obj).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
+ return `<h2>${r?'Editar receta':'Agregar una receta'}</h2><form id="frm">
+ <label for="fn">Nombre</label><input id="fn" type="text" required value="${esc(r?.n||'')}">
+ <div class="cols" style="gap:10px;margin-top:10px"><div><label for="ft">Se hace en</label>${sel('ft',MET,r?.t)}</div>
+ <div><label for="fc">Categoría</label>${sel('fc',CATX,r?.c)}</div>
+ <div><label for="fs2">Temporada</label>${sel('fs2',TEMP,r?.s||'todo')}</div>
+ <div><label for="ff">Dificultad</label>${sel('ff',{1:'Simple',2:'Media'},String(r?.f||1))}</div>
+ <div><label for="fm">Minutos</label><input id="fm" type="number" min="5" value="${r?.m||40}"></div>
+ <div><label for="fp">Para cuántas personas son las cantidades</label><input id="fp" type="number" min="1" value="${per}"></div>
+ <div><label>Apta para</label>${Object.entries(DIET).map(([k,l])=>`<label style="display:flex;gap:8px;font-weight:400;align-items:center"><input type="checkbox" class="fd" value="${k}" ${(r?.d||[]).includes(k)?'checked':''}>${l}</label>`).join('')}</div></div>
+ <label for="fds" style="margin-top:10px">Descripción corta</label><input id="fds" type="text" value="${esc(r?.desc||'')}">
+ <label for="fi" style="margin-top:10px">Ingredientes, uno por línea</label><textarea id="fi" placeholder="1 kg carne para milanesa&#10;3 u huevos&#10;sal">${esc(ingT)}</textarea>
+ <p class="note">Unidades que entiende: g, kg, ml, l, u, dte, cda, cdta, atado. Lo que no tiene número queda “a gusto”. El negocio donde se compra se adivina por el nombre.</p>
+ <label for="fst" style="margin-top:10px">Pasos, uno por línea (podés poner “(15 min)” para el temporizador)</label><textarea id="fst">${esc(pT)}</textarea>
+ <label for="fv" style="margin-top:10px">Tip</label><input id="fv" type="text" value="${esc(r?.tip||'')}">
+ <label for="fy" style="margin-top:10px">Link de video (opcional)</label><input id="fy" type="url" value="${esc(r?.video||'')}">
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">${r?'Guardar cambios':'Agregar receta'}</button>${r?'<button class="btn s" type="button" id="cancelEd">Cancelar</button>':''}</div></form>`;
+}
+const GUESS=[['C',/carne|pollo|pechuga|muslo|bife|nalga|cuadril|peceto|matambre|vac[ií]o|osobuco|asado|picada|milanesa|lomo|roast/],['P',/merluza|salm[oó]n|trucha|pescado|abadejo|pejerrey|langostin|calamar/],['V',/cebolla|tomate|papa|morr[oó]n|ajo|zanahoria|zapallo|calabaza|verdeo|perejil|lim[oó]n|lechuga|batata|camote|choclo|remolacha|r[uú]cula|banana|manzana|naranja|pera|durazno|frutilla|sand[ií]a|mel[oó]n|palta/],['F',/queso|crema|leche|manteca|jam[oó]n|huevo|salame|mozzarella|ricota|yogur|dulce de leche|mortadela/],['Pa',/\bpan\b|baguet|pan rallado/]];
+const guess=n=>{const t=norm(n);for(const [s,re] of GUESS)if(re.test(t))return s;return 'A'};
+function parseIng(txt,per){
+ return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+  const m=l.match(/^([\d.,\/]+)\s*(kg|g|ml|l|lt|u|un|unid|unidades|dte|dientes?|cda|cdas|cdta|cdtas|atados?)?\.?\s+(.+)$/i);
+  if(!m)return [l,0,'',guess(l)];
+  let q=m[1].includes('/')?(([a,b])=>a/b)(m[1].split('/').map(Number)):parseFloat(m[1].replace(/\./g,'').replace(',','.'));
+  let u=(m[2]||'u').toLowerCase();
+  if(u==='kg'){u='g';q*=1000}else if(u==='l'||u==='lt'){u='ml';q*=1000}else if(/^un|^unid/.test(u))u='u';else if(/^dient/.test(u))u='dte';else if(/^cdas?$/.test(u))u='cda';else if(/^cdtas?$/.test(u))u='cdta';else if(/^atado/.test(u))u='atado';
+  return [m[3],isFinite(q)?q/per:0,u,guess(m[3])];
+ });
+}
+function submitForm(e){
+ e.preventDefault();
+ const per=Math.max(1,+$('#fp').value||4),n=$('#fn').value.trim();if(!n)return;
+ const id=EDIT||('propia-'+Date.now().toString(36));
+ const r={id,own:true,n,t:$('#ft').value,c:$('#fc').value,s:$('#fs2').value,f:+$('#ff').value,m:+$('#fm').value||40,per,desc:$('#fds').value.trim(),
+  d:[...document.querySelectorAll('.fd:checked')].map(x=>x.value),i:parseIng($('#fi').value,per),
+  p:$('#fst').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/\((\d+)\s*min\)/i);return [l.replace(/\s*\(\d+\s*min\)/i,''),m?+m[1]:0]}),
+  tip:$('#fv').value.trim(),video:$('#fy').value.trim()};
+ S.propias=(S.propias||[]).filter(x=>x.id!==id).concat(r);save();EDIT=null;toast('Receta guardada');V.tab='mias';go('receta',id);
+}
+
+/* ---------- export / import ---------- */
+let DL=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+function exportJson(){
+ const data=JSON.stringify({app:'comida-casera',version:1,exportado:new Date().toISOString(),datos:{fav:S.fav,notas:S.notas,videos:S.videos,propias:S.propias,menu:S.menu,com:S.com,comPez:S.comPez,hel:S.hel}},null,1);
+ let ok=false;
+ if(!framed){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='mi-comida-casera.json';document.body.appendChild(a);a.click();a.remove();ok=true}catch(e){}}
+ else if(DL){DL.save({filename:'mi-comida-casera.json',data:new Blob([data],{type:'application/json'})}).then(()=>toast('Archivo guardado')).catch(()=>{});ok=true}
+ modal(`<h2>Exportar</h2>${ok?'<p>Se guardó <b>mi-comida-casera.json</b>. También podés copiar el contenido:</p>':'<p>Copiá el texto y guardalo en un archivo llamado <b>mi-comida-casera.json</b> (o mandalo por WhatsApp o mail).</p>'}
+ <textarea id="expT" readonly style="min-height:200px;font-size:13px">${esc(data)}</textarea><div class="row" style="margin-top:12px"><button class="btn" id="cpExp">Copiar</button><button class="btn s" data-close>Cerrar</button></div>`);
+}
+function importData(txt){
+ let o;try{o=JSON.parse(txt)}catch(e){toast('Ese archivo no es un JSON válido');return}
+ const d=o.datos||o;if(!d||typeof d!=='object'){toast('No encontré datos');return}
+ const prop=(Array.isArray(d.propias)?d.propias:[]).filter(r=>r&&r.id&&r.n&&Array.isArray(r.i)&&Array.isArray(r.p)).map(r=>Object.assign(r,{own:true}));
+ const ids=new Set(prop.map(r=>r.id));
+ S.propias=(S.propias||[]).filter(r=>!ids.has(r.id)).concat(prop);
+ ['fav','notas','videos','hel'].forEach(k=>{if(d[k]&&typeof d[k]==='object')S[k]=Object.assign({},S[k],d[k])});
+ save();closeModal();toast(`Importado: ${prop.length} receta${prop.length===1?'':'s'} propias`);render();
+}
+
+/* ---------- modal y cocina ---------- */
+function modal(h){$('#dlg').innerHTML=h;$('#ov').classList.add('on')}
+function closeModal(){$('#ov').classList.remove('on')}
+let cook=null,wl=null;
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.3,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}}
+function startCook(id){cook={id,s:0,left:0,iv:null};$('#cook').classList.add('on');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wl=w).catch(()=>{})}catch(e){}drawCook()}
+function stopCook(){if(!cook)return;clearInterval(cook.iv);cook=null;$('#cook').classList.remove('on');try{wl&&wl.release()}catch(e){}wl=null}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function drawCook(){
+ const r=get(cook.id),st=r.p[cook.s],mm=st[1];
+ $('#cook').innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(r.n)}</b><button class="btn s" id="cExit">Salir</button></div>
+ <div class="tx"><div class="n">Paso ${cook.s+1} de ${r.p.length}</div><p>${esc(st[0])}</p>
+ ${mm?`<div><div class="big" id="cT">${cook.left?fmt(cook.left):mm+':00'}</div><button class="btn t" id="cTm">${cook.iv?'Pausar':'Arrancar temporizador'}</button></div>`:''}</div>
+ <div class="nav"><button class="btn s" id="cPrev" ${cook.s?'':'disabled'}>Anterior</button><button class="btn t" id="cNext">${cook.s<r.p.length-1?'Siguiente':'¡A comer!'}</button></div>`;
+}
+function cookTimer(){
+ const mm=get(cook.id).p[cook.s][1];
+ if(cook.iv){clearInterval(cook.iv);cook.iv=null;drawCook();return}
+ if(!cook.left)cook.left=mm*60;
+ cook.iv=setInterval(()=>{cook.left--;const e=$('#cT');if(e)e.textContent=fmt(cook.left);if(cook.left<=0){clearInterval(cook.iv);cook.iv=null;cook.left=0;beep();toast('¡Tiempo cumplido!');drawCook()}},1000);drawCook();
+}
+function stepTimer(b){
+ const j=b.dataset.tm,mm=+b.dataset.min;
+ if(timers[j]){clearInterval(timers[j].iv);delete timers[j];b.classList.remove('run');b.textContent=`Temporizador ${mm} min`;return}
+ let left=mm*60;b.classList.add('run');b.textContent=fmt(left);
+ timers[j]={iv:setInterval(()=>{left--;b.textContent=fmt(left);if(left<=0){clearInterval(timers[j].iv);delete timers[j];b.classList.remove('run');b.textContent='¡Listo!';beep()}},1000)};
+}
+const clearTimers=()=>{Object.values(timers).forEach(t=>clearInterval(t.iv));timers={}};
+
+/* ---------- render y eventos ---------- */
+function render(){
+ tabs();clearTimers();
+ $('#app').innerHTML=({recetas:vRecetas,receta:vReceta,menu:vMenu,heladera:vHeladera,postres:vPostres,consejos:vConsejos,mias:vMias}[V.tab])();
+ const f=$('#frm');if(f)f.addEventListener('submit',submitForm);
+}
+function rerenderKeep(id){const t=$('#'+id),p=t?t.selectionStart:0;render();const n=$('#'+id);if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}
+let qT;
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){F.q=t.value;clearTimeout(qT);qT=setTimeout(()=>rerenderKeep('q'),250)}
+ if(t.id==='hq'){HQ=t.value;clearTimeout(qT);qT=setTimeout(()=>rerenderKeep('hq'),200)}
+ if(t.dataset.nota){S.notas[t.dataset.nota]=t.value;save()}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='dif'){F.f=+t.value;render()}
+ if(t.id==='max'){F.max=+t.value;render()}
+ if(t.dataset.tengo!==undefined){S.tengo[t.dataset.tengo]=t.checked;if(!t.checked)delete S.tengo[t.dataset.tengo];save();t.closest('label').classList.toggle('ok',t.checked);const a=document.querySelector('a[href^="https://wa.me"]');if(a)a.href='https://wa.me/?text='+encodeURIComponent(shopText(shopFor(S.menu.filter(get)),'Compras'))}
+ if(t.id==='imp'&&t.files[0]){const rd=new FileReader();rd.onload=()=>importData(rd.result);rd.readAsText(t.files[0]);t.value=''}
+});
+function addMenu(id,msg){if(!S.menu.includes(id)){S.menu.push(id);save()}toast(msg||'Sumada al menú')}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.close!==undefined&&!d.tab&&!d.open){closeModal();return}
+ if(d.tab){e.preventDefault();closeModal();go(d.tab);return}
+ if(d.open){e.preventDefault();closeModal();go('receta',d.open);return}
+ if(d.back!==undefined){go(V.back||'recetas');return}
+ if(d.fav){S.fav[d.fav]=!S.fav[d.fav];if(!S.fav[d.fav])delete S.fav[d.fav];save();b.innerHTML=ico(S.fav[d.fav]);if(F.fav&&V.tab!=='receta')render();return}
+ if(d.f){F[d.f]=F[d.f]===d.v&&d.v?'':d.v;render();return}
+ if(d.hel){S.hel[d.hel]=!S.hel[d.hel];if(!S.hel[d.hel])delete S.hel[d.hel];save();b.classList.toggle('on',!!S.hel[d.hel]);tabs();const n=document.querySelector('.hel .note b');if(n)n.textContent=helN();return}
+ if(d.qm){QM=d.qm;queCocino();return}
+ if(d.buy){addMenu(d.buy,'Sumada al menú: la lista ya tiene lo que te falta');closeModal();go('menu');return}
+ if(d.com){const c=d.kind==='pez'?S.comPez:S.com;c[d.com]=Math.max(0,Math.min(99,c[d.com]+ +d.d));save();const y=scrollY;render();scrollTo(0,y);return}
+ if(d.menu){const i=S.menu.indexOf(d.menu);i<0?S.menu.push(d.menu):S.menu.splice(i,1);save();toast(i<0?'Sumada al menú':'Quitada del menú');const y=scrollY;render();scrollTo(0,y);return}
+ if(d.cook){startCook(d.cook);return}
+ if(d.tm!==undefined){stepTimer(b);return}
+ if(d.shop1){const it=shopFor([d.shop1]),r=get(d.shop1),c=comFor(r),txt=shopText(it,'Compras: '+r.n);modal(`<h2>Compras: ${esc(r.n)}</h2><p class="note">Para ${c.h} hombres, ${c.m} mujeres y ${c.n} niños. Lo que está en tu heladera aparece tachado.</p><div class="shop">${shopHtml(it,false)}</div><div class="row" style="margin-top:14px"><button class="btn" id="cp1">Copiar</button><a class="btn v" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">WhatsApp</a><button class="btn s" data-close>Cerrar</button></div>`);$('#cp1').onclick=()=>copy(txt);return}
+ if(d.vsave){const u=$('#vurl').value.trim();if(u&&!ytId(u)){toast('No reconozco ese link de YouTube');return}u?S.videos[d.vsave]=u:delete S.videos[d.vsave];save();toast('Video guardado');render();return}
+ if(d.edit){EDIT=d.edit;render();scrollTo(0,$('#frm').getBoundingClientRect().top+scrollY-80);return}
+ if(d.del){const r=get(d.del);modal(`<h2>¿Borrar “${esc(r.n)}”?</h2><p>Se borra de este dispositivo. Si la exportaste antes, sigue en tu archivo .json.</p><div class="row"><button class="btn t" id="delOk">Sí, borrar</button><button class="btn s" data-close>Cancelar</button></div>`);$('#delOk').onclick=()=>{S.propias=S.propias.filter(x=>x.id!==d.del);S.menu=S.menu.filter(x=>x!==d.del);save();closeModal();render()};return}
+ switch(b.id){
+  case 'queCocino':queCocino();break;
+  case 'qcOtra':queCocino();break;
+  case 'ffav':F.fav=!F.fav;render();break;
+  case 'fya':F.ya=!F.ya;render();break;
+  case 'helClr':modal(`<h2>¿Vaciar la heladera?</h2><p>Se desmarcan los ${helN()} ingredientes.</p><div class="row"><button class="btn t" id="helOk">Sí, vaciar</button><button class="btn s" data-close>Cancelar</button></div>`);$('#helOk').onclick=()=>{S.hel={};F.ya=false;save();closeModal();render()};break;
+  case 'menuClr':S.menu=[];S.tengo={};save();render();break;
+  case 'copyList':copy(shopText(shopFor(S.menu.filter(get)),'Compras'));break;
+  case 'clrT':S.tengo={};save();render();break;
+  case 'geo':if(!navigator.geolocation){toast('Este navegador no comparte ubicación');break}
+   navigator.geolocation.getCurrentPosition(p=>{geo=[p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4)];render();toast('Ubicación activada')},()=>toast('No se pudo obtener la ubicación: Google Maps buscará “cerca de mí”'),{timeout:8000});break;
+  case 'exp':exportJson();break;
+  case 'cpExp':copy($('#expT').value);break;
+  case 'pasteImp':modal(`<h2>Pegar JSON</h2><textarea id="pT" style="min-height:200px" placeholder="Pegá acá el contenido del archivo"></textarea><div class="row" style="margin-top:12px"><button class="btn" id="pOk">Importar</button><button class="btn s" data-close>Cancelar</button></div>`);$('#pOk').onclick=()=>importData($('#pT').value);break;
+  case 'cancelEd':EDIT=null;render();break;
+  case 'cExit':stopCook();break;
+  case 'cPrev':clearInterval(cook.iv);cook.iv=null;cook.left=0;cook.s--;drawCook();break;
+  case 'cNext':clearInterval(cook.iv);cook.iv=null;cook.left=0;if(cook.s<get(cook.id).p.length-1){cook.s++;drawCook()}else{stopCook();toast('¡Buen provecho!')}break;
+  case 'cTm':cookTimer();break;
+ }
+});
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>fallbackCopy(t))}catch(e){fallbackCopy(t)}}
+function fallbackCopy(t){modal(`<h2>Copiá este texto</h2><textarea style="min-height:220px" readonly>${esc(t)}</textarea><div class="row" style="margin-top:12px"><button class="btn s" data-close>Cerrar</button></div>`);const x=$('#dlg textarea');x.focus();x.select()}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();
+ if(cook&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const b=$(e.key==='ArrowRight'?'#cNext':'#cPrev');if(b&&!b.disabled)b.click()}});
+render();
+}
+</script>
+<script>
+if('serviceWorker' in navigator && window.isSecureContext && window.self===window.top){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
